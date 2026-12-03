@@ -51,11 +51,13 @@ h3 { font-size: 16px; margin: 16px 0 8px; }
 
 /* Lộ trình theo cấp độ */
 .cap-do { margin-bottom: 18px; }
-.cap-do-dau { display: flex; justify-content: space-between; align-items: flex-end; padding: 0 4px 8px; margin-bottom: 10px; border-bottom: 2px solid var(--blue); }
+.cap-do-dau { width: 100%; text-align: left; background: none; border: none; cursor: pointer; display: flex; justify-content: space-between; align-items: flex-end; padding: 0 4px 8px; margin-bottom: 10px; border-bottom: 2px solid var(--blue); color: inherit; }
+.cap-do-so .mui { margin-left: 8px; font-size: 11px; }
 .cap-do-ten { font-size: 17px; font-weight: bold; }
 .cap-do-ten span { font-weight: normal; color: var(--gray); font-size: 14px; }
 .cap-do-so { font-size: 13px; color: var(--gray); }
-.khoa-cd .cap-do-dau { border-bottom-color: var(--border); opacity: .65; margin-bottom: 0; }
+.khoa-cd .cap-do-dau { border-bottom-color: var(--border); opacity: .75; }
+.khoa-cd:not(.dang-mo) .cap-do-dau { margin-bottom: 0; }
 .dong-tt { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
 .pill { font-size: 12px; padding: 2px 9px; border-radius: 10px; background: #eceff3; color: var(--gray); }
 .pill-xong { background: var(--green-light); color: var(--green); }

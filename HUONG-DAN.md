@@ -12,7 +12,7 @@
 |---|---|
 | `quan-tri.html` | Trang nhập bài tập |
 | `js/cau-hinh.js` | Link Apps Script (đã điền sẵn) |
-| `js/bai-hoc.js` | Danh sách 12 bài tầng 1 và các phần |
+| `js/bai-hoc.js` | Khung 3 phần, 42 bài (kèm bài học trước) và các phần nhập bài tập |
 | `js/doc-bai-tap.js` | Bộ đọc file Word / nội dung dán |
 | `js/api.js`, `js/quan-tri.js`, `css/quan-tri.css` | Bộ máy của trang |
 | `apps-script/Code.gs` | Bản sao mã Apps Script (bản đang chạy nằm trong Google Sheet) |

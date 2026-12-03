@@ -13,6 +13,7 @@ let phienHS = null;     // { token, nguoiDung }
 let tienDo = null;      // { tongXP, xpTuan, chuoiNgay, danhHieu, buoc, diem }
 const khoBaiTap = {};   // bài → { nhom, cau }
 let moLienQuan = null;
+const moPhan = {};      // phần nào đang mở danh sách bài
 
 /* ---------- Tiện ích ---------- */
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -170,14 +171,17 @@ function manBanDo() {
   CAP_DO.forEach(cd => {
     const ds = DANH_SACH_BAI.filter(b => b.so >= cd.tu && b.so <= cd.den);
     const daXong = ds.filter(b => trangThaiBai(b.so) === "xong").length;
-    const moCapDo = ds.some(b => noiDung(b.so));
+    const soMo = ds.filter(b => noiDung(b.so)).length;
+    const moCapDo = soMo > 0;
+    if (!(cd.so in moPhan)) moPhan[cd.so] = moCapDo;   // phần đã có bài thì mở sẵn
     const khoi = document.createElement("section");
-    khoi.className = "cap-do" + (moCapDo ? "" : " khoa-cd");
-    khoi.innerHTML = `<div class="cap-do-dau">
-        <div><div class="nhan">Cấp độ ${cd.so}</div><div class="cap-do-ten">${cd.ten} <span>(${cd.trinhDo})</span></div></div>
-        <div class="cap-do-so">${moCapDo ? `${daXong}/${ds.length || cd.den - cd.tu + 1} bài` : "Sắp mở"}</div>
-      </div>`;
-    if (moCapDo) {
+    khoi.className = "cap-do" + (moCapDo ? "" : " khoa-cd") + (moPhan[cd.so] ? " dang-mo" : "");
+    khoi.innerHTML = `<button class="cap-do-dau" aria-expanded="${moPhan[cd.so]}">
+        <div><div class="nhan">Phần ${cd.so} · Bài ${cd.tu}–${cd.den}</div><div class="cap-do-ten">${cd.ten} <span>(${cd.trinhDo})</span></div></div>
+        <div class="cap-do-so">${moCapDo ? `${daXong}/${ds.length} bài` : "Sắp mở"}<span class="mui">${moPhan[cd.so] ? "▲" : "▼"}</span></div>
+      </button>`;
+    khoi.querySelector(".cap-do-dau").onclick = () => { moPhan[cd.so] = !moPhan[cd.so]; manBanDo(); };
+    if (moPhan[cd.so]) {
       const duong = document.createElement("div");
       duong.className = "duong";
       ds.forEach(b => duong.appendChild(theBai(b)));
@@ -186,6 +190,7 @@ function manBanDo() {
     lt.appendChild(khoi);
   });
 }
+
 
 function theBai(b) {
   const tt = trangThaiBai(b.so), nd = noiDung(b.so);
@@ -199,6 +204,7 @@ function theBai(b) {
       <div class="ten-bai">Bài ${b.so}. ${esc(b.ten)}</div>
       <div class="dong-tt"><span class="pill pill-${tt}">${nhan}</span>
         ${nd ? `<button class="lien-quan-btn">Liên quan</button>` : ""}</div>
+      ${!nd && b.hocTruoc && b.hocTruoc.length ? `<div class="phu">Học trước: Bài ${b.hocTruoc.join(", ")}</div>` : ""}
       ${nd && moLienQuan === b.so ? `<div class="lien-quan">
         <p><b>Học trước:</b> ${nd.lienQuan.hocTruoc}</p>
         <p><b>Dễ nhầm:</b> ${nd.lienQuan.deNham}</p>
@@ -236,7 +242,7 @@ async function manBaiHoc(so, buoc) {
   app.innerHTML = `
     <div class="bai-dau">
       <button class="quay" title="Về lộ trình">←</button>
-      <div><div class="ten-bai">Bài ${so}. ${esc(b.ten)}</div><div class="phu">Cấp độ ${capDoCua(so).so} · ${capDoCua(so).ten}</div></div>
+      <div><div class="ten-bai">Bài ${so}. ${esc(b.ten)}</div><div class="phu">Phần ${capDoCua(so).so} · ${capDoCua(so).ten}</div></div>
     </div>
     <div class="thanh-buoc">${nd.buoc.map((x, i) => `<button title="Bước ${i + 1}: ${esc(x.ten)}" class="${i + 1 === buoc ? "dang" : xong.includes(i + 1) ? "xong" : ""}" data-b="${i + 1}"></button>`).join("")}</div>
     <div class="ten-buoc">Bước ${buoc}/7 · ${esc(bc.ten)}</div>
