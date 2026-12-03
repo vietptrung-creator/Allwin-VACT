@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <title>Quản trị – Nhập bài tập</title>
+  <link rel="stylesheet" href="css/quan-tri.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">Web ngữ pháp · Quản trị</div>
+    <div class="user hidden" id="userBox"><span id="userName"></span> <button class="btn btn-sm" id="btnDangXuat">Đăng xuất</button></div>
+  </header>
+
+  <div class="banner hidden" id="bannerThu">
+    Đang ở <b>chế độ thử</b>: bài tập chỉ lưu trên máy này. Dán link Apps Script vào <code>js/cau-hinh.js</code> để lưu lên Google Sheet.
+  </div>
+
+  <main>
+    <!-- Đăng nhập -->
+    <section class="card narrow hidden" id="khungDangNhap">
+      <h2>Đăng nhập giáo viên</h2>
+      <label>Tên đăng nhập <input id="tenDN" autocomplete="username"></label>
+      <label>Mật khẩu <input id="matKhau" type="password" autocomplete="current-password"></label>
+      <p class="err" id="loiDN"></p>
+      <button class="btn btn-primary" id="btnDangNhap">Đăng nhập</button>
+    </section>
+
+    <div class="hidden" id="khungChinh">
+      <!-- 1. Chọn nơi nhập -->
+      <section class="card">
+        <h2>1. Chọn nơi nhập</h2>
+        <div class="row">
+          <label>Bài <select id="chonBai"></select></label>
+          <label>Phần <select id="chonPhan"></select></label>
+        </div>
+      </section>
+
+      <!-- 2. Nguồn bài tập -->
+      <section class="card">
+        <h2>2. Đưa bài tập vào</h2>
+        <div class="tabs">
+          <button class="tab active" data-tab="word">Tải file Word</button>
+          <button class="tab" data-tab="dan">Dán nội dung</button>
+        </div>
+
+        <div class="tab-body" id="tabWord">
+          <label class="drop" id="vungTha">
+            <input type="file" id="fileWord" accept=".docx">
+            <span id="tenFile">Bấm để chọn file .docx (định dạng OLM) hoặc kéo thả file vào đây</span>
+          </label>
+        </div>
+
+        <div class="tab-body hidden" id="tabDan">
+          <textarea id="oDan" rows="12" placeholder="Question 1: [NB] She is a teacher.
+A. noun	B. verb	C. adjective	D. adverb
+Đáp án: A
+Hướng dẫn giải: Sau a/an là danh từ.
+Ôn lại: bài 2"></textarea>
+        </div>
+
+        <details class="help">
+          <summary>Quy tắc định dạng (giống file OLM)</summary>
+          <ul>
+            <li>Mỗi câu bắt đầu bằng <code>Question 1:</code> hoặc <code>Câu 1:</code>. Mức độ đặt ngay sau: <code>[NB]</code> <code>[TH]</code> <code>[VD]</code> <code>[VDC]</code>.</li>
+            <li>Phương án <code>A.</code> <code>B.</code> <code>C.</code> <code>D.</code>: 1, 2 hoặc 4 phương án trên một dòng đều được.</li>
+            <li>Đáp án: <b>gạch chân chữ cái</b> (file Word), hoặc thêm dấu <code>*</code> trước chữ cái (<code>*B.</code>), hoặc dòng <code>Đáp án: B</code>, hoặc bảng <code>ĐÁP ÁN</code> cuối file (<code>1A 2C 3-B…</code>).</li>
+            <li>Lời chỉ dẫn nhóm câu: <code>[DIV]</code> ở đầu dòng. Có bài đọc thì <code>[DIV][FIX]</code>, các dòng sau đó là bài đọc cho đến câu hỏi đầu tiên.</li>
+            <li>Giải thích: dòng bắt đầu bằng <code>Hướng dẫn giải:</code>.</li>
+            <li>Truy gốc lỗi (mới): <code>Ôn lại: bài 10</code>. Học sinh làm sai câu này sẽ được gợi ý quay về bài 10.</li>
+          </ul>
+        </details>
+
+        <p class="err" id="loiDoc"></p>
+        <button class="btn btn-primary" id="btnDoc">Đọc bài tập</button>
+      </section>
+
+      <!-- 3. Xem trước -->
+      <section class="card hidden" id="khungXemTruoc">
+        <h2>3. Xem trước và chỉnh sửa</h2>
+        <p class="summary" id="tomTat"></p>
+        <ul class="warn" id="dsCanhBao"></ul>
+        <p class="hint">Bấm vào phương án để đổi đáp án đúng. Đề bài và giải thích sửa trực tiếp được.</p>
+        <div id="dsXemTruoc"></div>
+        <div class="save-row">
+          <label><input type="radio" name="cheDo" value="them" checked> Thêm vào bài tập đã có</label>
+          <label><input type="radio" name="cheDo" value="thay"> Thay toàn bộ phần này</label>
+          <button class="btn btn-primary" id="btnLuu">Lưu lên web</button>
+        </div>
+        <p class="ok" id="thongBaoLuu"></p>
+      </section>
+
+      <!-- 4. Bài tập đã có -->
+      <section class="card">
+        <div class="row between">
+          <h2 id="tieuDeDaCo">4. Bài tập đã có</h2>
+          <button class="btn btn-danger btn-sm" id="btnXoaPhan">Xóa hết phần này</button>
+        </div>
+        <div id="dsDaCo"><p class="hint">Đang tải…</p></div>
+      </section>
+
+      <!-- 5. Tổng quan -->
+      <section class="card">
+        <h2>5. Tổng quan số câu</h2>
+        <div id="bangTongQuan"></div>
+      </section>
+    </div>
+  </main>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <script src="js/cau-hinh.js"></script>
+  <script src="js/bai-hoc.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/doc-bai-tap.js"></script>
+  <script src="js/quan-tri.js"></script>
+</body>
+</html>
