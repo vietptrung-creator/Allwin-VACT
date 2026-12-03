@@ -133,14 +133,14 @@ function trangThaiBai(so) {
   if (!noiDung(so)) return "sap-mo";
   const buoc = (tienDo.buoc || {})[so] || [];
   const diemLT = ((tienDo.diem || {})[so] || {})["luyen-tap"] || 0;
-  if (buoc.includes(7) && diemLT >= 70) return "xong";
+  if (buoc.includes(noiDung(so).buoc.length) && diemLT >= 70) return "xong";
   if (buoc.length) return "dang-hoc";
   return "mo";
 }
 
 function buocTiepTheo(so) {
   const xong = (tienDo.buoc || {})[so] || [];
-  for (let i = 1; i <= 7; i++) if (!xong.includes(i)) return i;
+  for (let i = 1; i <= noiDung(so).buoc.length; i++) if (!xong.includes(i)) return i;
   return 1;
 }
 
@@ -195,7 +195,7 @@ function manBanDo() {
 function theBai(b) {
   const tt = trangThaiBai(b.so), nd = noiDung(b.so);
   const soBuoc = ((tienDo.buoc || {})[b.so] || []).length;
-  const nhan = { "sap-mo": "Sắp mở", "xong": "Hoàn thành", "dang-hoc": `Đang học · ${soBuoc}/7`, "mo": "Chưa học" }[tt];
+  const nhan = { "sap-mo": "Sắp mở", "xong": "Hoàn thành", "dang-hoc": `Đang học · ${soBuoc}/${nd ? nd.buoc.length : 7}`, "mo": "Chưa học" }[tt];
   const el = document.createElement("div");
   el.className = "chang " + tt;
   el.innerHTML = `
@@ -238,6 +238,7 @@ async function manBaiHoc(so, buoc) {
   if (window.speechSynthesis) window.speechSynthesis.cancel();
   const b = thongTinBai(so), nd = noiDung(so), bc = nd.buoc[buoc - 1];
   const xong = (tienDo.buoc || {})[so] || [];
+  const tong = nd.buoc.length;
 
   app.innerHTML = `
     <div class="bai-dau">
@@ -245,24 +246,26 @@ async function manBaiHoc(so, buoc) {
       <div><div class="ten-bai">Bài ${so}. ${esc(b.ten)}</div><div class="phu">Phần ${capDoCua(so).so} · ${capDoCua(so).ten}</div></div>
     </div>
     <div class="thanh-buoc">${nd.buoc.map((x, i) => `<button title="Bước ${i + 1}: ${esc(x.ten)}" class="${i + 1 === buoc ? "dang" : xong.includes(i + 1) ? "xong" : ""}" data-b="${i + 1}"></button>`).join("")}</div>
-    <div class="ten-buoc">Bước ${buoc}/7 · ${esc(bc.ten)}</div>
+    <div class="ten-buoc">Bước ${buoc}/${tong} · ${esc(bc.ten)}</div>
     <section class="card" id="noiDungBuoc"></section>`;
   app.querySelector(".quay").onclick = manBanDo;
   app.querySelectorAll(".thanh-buoc button").forEach(x => x.onclick = () => manBaiHoc(so, Number(x.dataset.b)));
 
   const khung = document.getElementById("noiDungBuoc");
-  const sang = () => buoc < 7 ? manBaiHoc(so, buoc + 1) : manBanDo();
+  const sang = () => buoc < tong ? manBaiHoc(so, buoc + 1) : manBanDo();
 
-  if (bc.loai === "noi-dung") {
-    khung.innerHTML = bc.html + `
+  if (bc.loai === "noi-dung" || bc.loai === "ly-thuyet") {
+    const laLT = bc.loai === "ly-thuyet";
+    khung.innerHTML = (laLT ? (bc.moDau || "") + '<div id="cacMuc"></div>' : bc.html) + `
       <div class="nut-duoi">
         <button class="btn" id="lui" ${buoc === 1 ? "disabled" : ""}>Quay lại</button>
-        <button class="btn btn-primary" id="toi">${buoc === 7 ? "Hoàn thành bài" : "Tiếp"}</button>
+        <button class="btn btn-primary" id="toi">${buoc === tong ? "Hoàn thành bài" : "Tiếp"}</button>
       </div>`;
+    if (laLT) veLyThuyet(bc, xong.includes(buoc));
     document.getElementById("lui").onclick = () => manBaiHoc(so, buoc - 1);
     document.getElementById("toi").onclick = async () => {
       const luu = ghi("buoc", { bai: so, buoc });
-      if (buoc === 7) {
+      if (buoc === tong) {
         document.getElementById("toi").disabled = true;
         await luu;
         const diemLT = ((tienDo.diem || {})[so] || {})["luyen-tap"] || 0;
@@ -287,6 +290,56 @@ async function manBaiHoc(so, buoc) {
     return;
   }
   chayBaiTap(khung, so, buoc, bc, ds, bt.nhom, sang);
+}
+
+/* ---------- Bước Lý thuyết: Quy tắc → Ví dụ mẫu → Ví dụ song sinh ----------
+   Mục sau chỉ hiện khi em đã trả lời câu song sinh của mục trước.
+   Bước đã học xong thì mở sẵn tất cả các mục. */
+function veLyThuyet(bc, daHoc) {
+  const vung = document.getElementById("cacMuc"), toi = document.getElementById("toi");
+  let soDaLam = 0;
+  const capNhatNut = () => {
+    toi.disabled = !daHoc && soDaLam < bc.muc.length;
+    toi.title = toi.disabled ? "Làm xong các ví dụ song sinh để đi tiếp" : "";
+  };
+
+  function taoMuc(k) {
+    const m = bc.muc[k], ss = m.songSinh;
+    const el = document.createElement("div");
+    el.className = "muc-lt";
+    el.innerHTML = `
+      <div class="muc-dau"><span class="muc-so">Mục ${k + 1}</span>${m.ten}</div>
+      <div class="quy-tac">${m.quyTac}</div>
+      <div class="vd-mau"><div class="nhan">Ví dụ mẫu</div>${m.vdMau}</div>
+      <div class="song-sinh"><div class="nhan">Ví dụ song sinh · Em tự làm</div>
+        <p class="ss-cau">${ss.cau}</p>
+        <div class="ss-lc">${ss.lc.map((o, j) => `<button data-j="${j}"><b>${"ABCD"[j]}.</b> ${o}</button>`).join("")}</div>
+        <div class="ss-giai hidden"></div>
+      </div>`;
+    const cacNut = el.querySelectorAll(".ss-lc button");
+    cacNut.forEach(nut => nut.onclick = () => {
+      const j = Number(nut.dataset.j), dung = j === ss.da;
+      cacNut.forEach((x, t) => {
+        x.disabled = true;
+        if (t === ss.da) x.classList.add("dung"); else if (t === j) x.classList.add("sai");
+      });
+      const g = el.querySelector(".ss-giai");
+      g.className = "ss-giai " + (dung ? "ok" : "chua");
+      g.innerHTML = `<b>${dung ? "Chính xác." : "Chưa đúng. Đáp án: " + "ABCD"[ss.da] + "."}</b> ${ss.giai}`;
+      soDaLam++;
+      capNhatNut();
+      if (!daHoc && k + 1 < bc.muc.length) {
+        const moi = taoMuc(k + 1);
+        vung.appendChild(moi);
+        setTimeout(() => moi.scrollIntoView({ behavior: "smooth", block: "start" }), 600);
+      }
+    });
+    return el;
+  }
+
+  const soHien = daHoc ? bc.muc.length : 1;
+  for (let k = 0; k < soHien; k++) vung.appendChild(taoMuc(k));
+  capNhatNut();
 }
 
 /* ---------- Làm bài tập: từng câu một, phản hồi ngay ---------- */
@@ -345,7 +398,7 @@ function chayBaiTap(khung, so, buoc, bc, ds, nhom, sang) {
         <p class="hint" id="xpNhan">Đang lưu kết quả…</p>
         <div class="nut-duoi">
           <button class="btn" id="lamLai">Làm lại</button>
-          <button class="btn btn-primary" id="tiepTuc">${buoc < 7 ? "Tiếp tục" : "Về lộ trình"}</button>
+          <button class="btn btn-primary" id="tiepTuc">${buoc < noiDung(so).buoc.length ? "Tiếp tục" : "Về lộ trình"}</button>
         </div>
       </div>`;
     document.getElementById("lamLai").onclick = () => { i = 0; dung = 0; veCau(); };
