@@ -77,9 +77,27 @@ h3 { font-size: 16px; margin: 16px 0 8px; }
 .ten-buoc { font-size: 13px; color: var(--gray); margin-bottom: 10px; }
 .nut-duoi { display: flex; justify-content: space-between; gap: 10px; margin-top: 16px; }
 
-.ong-ho { display: flex; gap: 10px; align-items: flex-start; background: var(--amber-light); border-radius: 12px; padding: 10px 12px; margin-bottom: 12px; }
-.ong-ho .mat { font-size: 30px; line-height: 1; }
-.ong-ho .loi { font-size: 15px; }
+/* Khối nội dung bài học */
+.nhan { font-size: 12px; font-weight: bold; text-transform: uppercase; letter-spacing: .04em; color: var(--gray); margin-bottom: 4px; }
+.muc-tieu, .hop-hoi, .bai-sau { border-left: 4px solid var(--blue); background: #f7faff; border-radius: 0; padding: 10px 14px; margin-bottom: 12px; }
+.bai-sau { border-left-color: var(--green); background: #f6fbf7; }
+.muc-tieu ul, .bay ul { margin: 4px 0 0; padding-left: 20px; }
+.muc-tieu li { margin: 4px 0; }
+.hop-hoi p, .bai-sau p { margin: 4px 0; }
+.mo-dau { margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px dashed #e3e6ea; }
+.dan { color: var(--gray); font-size: 14px; margin-top: 0; }
+.chu-thich { font-size: 14px; color: var(--gray); }
+
+.the-luoi { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.the-tl { border: 1px solid #e3e6ea; border-top: 4px solid; border-radius: 10px; padding: 10px 12px; font-size: 15px; }
+.the-tl p { margin: 4px 0; }
+.the-n { border-top-color: var(--n); } .the-v { border-top-color: var(--v); }
+.the-adj { border-top-color: var(--adj); } .the-adv { border-top-color: var(--adv); }
+.the-dau { display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 4px; }
+.the-hoi { font-size: 13px; color: var(--gray); font-style: italic; }
+.bang-2 { border-collapse: collapse; width: 100%; font-size: 15px; }
+.bang-2 th, .bang-2 td { border: 1px solid #e3e6ea; padding: 8px 10px; text-align: left; width: 50%; }
+.bang-2 th { background: #f1f3f6; }
 
 .doan-mau { background: #fafbfc; border: 1px solid #e3e6ea; border-radius: 10px; padding: 8px 12px; }
 .doan-mau p { margin: 6px 0; }
@@ -98,10 +116,10 @@ h3 { font-size: 16px; margin: 16px 0 8px; }
 .tl-v { color: var(--v); background: #fce8e6; }
 .tl-adj { color: var(--adj); background: #e6f4ea; }
 .tl-adv { color: var(--adv); background: #f1e8fb; }
-.cong-thuc { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; align-items: center; border: 1px solid #e3e6ea; border-radius: 10px; padding: 8px 12px; margin: 6px 0; }
+.cong-thuc { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 12px; align-items: center; border: 1px solid #e3e6ea; border-radius: 10px; padding: 8px 12px; margin: 6px 0; }
+.cong-thuc .ct { font-weight: bold; }
 .cong-thuc .vd { color: var(--gray); font-style: italic; }
-.bay { background: var(--red-light); border-radius: 10px; padding: 8px 12px; margin-top: 12px; }
-.bay ul { margin: 6px 0 0; padding-left: 20px; }
+.bay { border-left: 4px solid var(--red); background: #fff7f6; padding: 10px 14px; margin-top: 12px; }
 
 /* Câu hỏi */
 .tien-do-cau { font-size: 13px; color: var(--gray); margin-bottom: 6px; }
@@ -142,6 +160,7 @@ h3 { font-size: 16px; margin: 16px 0 8px; }
 .toast.xp { background: var(--amber); }
 
 @media (max-width: 520px) {
+  .the-luoi { grid-template-columns: 1fr; }
   .chip { font-size: 12px; padding: 2px 8px; }
   .brand { font-size: 14px; }
 }

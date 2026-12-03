@@ -208,10 +208,6 @@ async function layBaiTap(so) {
   return khoBaiTap[so];
 }
 
-function khungOngHo(loi) {
-  return `<div class="ong-ho"><div class="mat">🐯</div><div class="loi"><b>Ông Hổ:</b> ${loi}</div></div>`;
-}
-
 async function manBaiHoc(so, buoc) {
   window.scrollTo(0, 0);
   if (window.speechSynthesis) window.speechSynthesis.cancel();
@@ -233,7 +229,7 @@ async function manBaiHoc(so, buoc) {
   const sang = () => buoc < 7 ? manBaiHoc(so, buoc + 1) : manBanDo();
 
   if (bc.loai === "noi-dung") {
-    khung.innerHTML = (bc.ongHo ? khungOngHo(bc.ongHo) : "") + bc.html + `
+    khung.innerHTML = bc.html + `
       <div class="nut-duoi">
         <button class="btn" id="lui" ${buoc === 1 ? "disabled" : ""}>Quay lại</button>
         <button class="btn btn-primary" id="toi">${buoc === 7 ? "Hoàn thành chặng 🎉" : "Tiếp"}</button>
@@ -253,7 +249,7 @@ async function manBaiHoc(so, buoc) {
   }
 
   // Bước có bài tập
-  khung.innerHTML = (bc.ongHo ? khungOngHo(bc.ongHo) : "") + (bc.moDau || "") + '<p class="hint">Đang tải câu hỏi…</p>';
+  khung.innerHTML = (bc.moDau || "") + '<p class="hint">Đang tải câu hỏi…</p>';
   let bt;
   try { bt = await layBaiTap(so); }
   catch (e) { khung.innerHTML = `<p class="err">Không tải được câu hỏi: ${esc(e.message)}</p>`; return; }
@@ -271,7 +267,7 @@ async function manBaiHoc(so, buoc) {
 /* ---------- Làm bài tập: từng câu một, phản hồi ngay ---------- */
 function chayBaiTap(khung, so, buoc, bc, ds, nhom, sang) {
   let i = 0, dung = 0;
-  const dauBuoc = (bc.ongHo ? khungOngHo(bc.ongHo) : "") + (bc.moDau || "");
+  const dauBuoc = bc.moDau ? `<div class="mo-dau">${bc.moDau}</div>` : "";
 
   function veCau() {
     const c = ds[i];
