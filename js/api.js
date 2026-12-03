@@ -72,5 +72,42 @@ const API_THU = {
     const bang = {};
     khoThu().cau.forEach(c => { bang[c.bai] = bang[c.bai] || {}; bang[c.bai][c.phan] = (bang[c.bai][c.phan] || 0) + 1; });
     return { ok: true, bang };
+  },
+
+  /* ----- Học sinh (giả lập) ----- */
+  tienDo() { return Object.assign({ ok: true, nguoiDung: NGUOI_THU }, tienDoThu(ketQuaThu())); },
+
+  luuKetQua({ loai, bai, buoc, phan, soDung, tongCau }) {
+    const ds = ketQuaThu();
+    const da = p => ds.some(r => r.bai == bai && r.phan === p);
+    let xp = 0, p;
+    if (loai === "buoc") { p = "buoc-" + buoc; if (da(p)) return Object.assign({ ok: true, xpThem: 0 }, tienDoThu(ds)); xp = 10; }
+    else if (loai === "bai-tap") {
+      p = phan;
+      const qua = p === "luyen-tap" && tongCau > 0 && soDung / tongCau >= 0.7;
+      const daQua = ds.some(r => r.bai == bai && r.phan === "luyen-tap" && r.tong > 0 && r.dung / r.tong >= 0.7);
+      if (!da(p)) xp = 5 * soDung + (qua ? 50 : 0); else if (qua && !daQua) xp = 50;
+    } else { p = "on-goc"; xp = da(p) ? 0 : 20; }
+    ds.push({ t: Date.now(), bai, phan: p, dung: soDung || 0, tong: tongCau || 0, xp });
+    try { localStorage.setItem("nguphap_thu_kq", JSON.stringify(ds)); } catch (e) { /* bỏ qua */ }
+    return Object.assign({ ok: true, xpThem: xp }, tienDoThu(ds));
+  },
+
+  bangXepHang() {
+    const td = tienDoThu(ketQuaThu());
+    const ds = [{ hang: 1, ten: NGUOI_THU.tenHienThi, khoa: NGUOI_THU.khoa, xp: td.tongXP, danhHieu: td.danhHieu, laToi: true }];
+    return { ok: true, ds, toi: ds[0], tongNguoi: 1 };
   }
 };
+
+const NGUOI_THU = { tenDangNhap: "thu", tenHienThi: "Thử", vaiTro: "gv", khoa: "2k9" };
+function ketQuaThu() { try { return JSON.parse(localStorage.getItem("nguphap_thu_kq")) || []; } catch (e) { return []; } }
+function tienDoThu(ds) {
+  const tong = ds.reduce((s, r) => s + r.xp, 0), buoc = {}, diem = {};
+  ds.forEach(r => {
+    if (/^buoc-/.test(r.phan)) { (buoc[r.bai] = buoc[r.bai] || []); const n = +r.phan.slice(5); if (!buoc[r.bai].includes(n)) buoc[r.bai].push(n); }
+    else if (r.tong) { diem[r.bai] = diem[r.bai] || {}; diem[r.bai][r.phan] = Math.max(diem[r.bai][r.phan] || 0, Math.round(100 * r.dung / r.tong)); }
+  });
+  const danhHieu = tong >= 1800 ? "Hổ có cánh" : tong >= 800 ? "Hổ lớn" : "Hổ con";
+  return { tongXP: tong, xpTuan: tong, chuoiNgay: ds.length ? 1 : 0, danhHieu, buoc, diem };
+}
