@@ -1,5 +1,5 @@
 /* =========================================================
-   TRANG HỌC SINH – NGỮ PHÁP THẤT SƠN
+   TRANG HỌC SINH – ALLWIN_V-ACT
    Bản đồ 12 chặng · bài học 7 bước · luyện tập có truy gốc lỗi · XP · xếp hạng
    ========================================================= */
 const app = document.getElementById("app");
@@ -86,8 +86,8 @@ function manDangNhap(thongBao) {
   document.getElementById("thanhTren").classList.add("hidden");
   app.innerHTML = `
     <div class="card login">
-      <div class="logo">🐯</div>
-      <h1>Ngữ pháp Thất Sơn</h1>
+      <div class="logo">AW</div>
+      <h1>ALLWIN_V-ACT</h1>
       <p class="hint">12 chặng ngữ pháp từ Ba Chúc lên đỉnh Vồ Bò Hong</p>
       <input id="tenDN" placeholder="Tên đăng nhập (vd 2k9_annv)" autocomplete="username" autocapitalize="none">
       <input id="matKhau" type="password" placeholder="Mật khẩu" autocomplete="current-password">

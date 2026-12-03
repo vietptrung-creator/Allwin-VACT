@@ -32,7 +32,7 @@ h3 { font-size: 16px; margin: 16px 0 8px; }
 
 /* Đăng nhập */
 .login { max-width: 360px; margin: 50px auto; text-align: center; }
-.login .logo { font-size: 46px; }
+.login .logo { width: 64px; height: 64px; margin: 0 auto 8px; border-radius: 16px; background: var(--blue); color: #fff; font-size: 26px; font-weight: bold; display: flex; align-items: center; justify-content: center; letter-spacing: 1px; }
 .login input { display: block; width: 100%; margin: 10px 0; padding: 11px 12px; font: inherit; border: 1px solid var(--border); border-radius: 10px; }
 .login .btn { width: 100%; margin-top: 6px; }
 .err { color: var(--red); font-size: 14px; min-height: 1.2em; margin: 6px 0; }
