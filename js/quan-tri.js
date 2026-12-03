@@ -41,7 +41,7 @@ function xuLyLoiPhien(e) {
 
 /* ---------- Chọn bài, phần ---------- */
 function dienChon() {
-  $("chonBai").innerHTML = DANH_SACH_BAI.map(b => `<option value="${b.so}">Bài ${b.so} – ${b.ten} (${b.chang})</option>`).join("");
+  $("chonBai").innerHTML = DANH_SACH_BAI.map(b => `<option value="${b.so}">Bài ${b.so} – ${b.ten}</option>`).join("");
   $("chonPhan").innerHTML = CAC_PHAN.map(p => `<option value="${p.ma}">${p.ten}</option>`).join("");
   const onLai = '<option value="">—</option>' + DANH_SACH_BAI.map(b => `<option value="${b.so}">Bài ${b.so}</option>`).join("");
   window.LUA_CHON_ON_LAI = onLai;

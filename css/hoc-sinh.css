@@ -16,7 +16,8 @@ button { font: inherit; }
 .brand { border: none; background: none; font-weight: bold; color: var(--blue); cursor: pointer; padding: 4px 0; font-size: 16px; }
 .top-right { display: flex; align-items: center; gap: 8px; }
 .chip { font-size: 13px; background: var(--amber-light); color: var(--amber); padding: 3px 10px; border-radius: 14px; white-space: nowrap; }
-.icon-btn { border: 1px solid var(--border); background: #fff; border-radius: 8px; width: 36px; height: 34px; cursor: pointer; font-size: 16px; }
+.top-btn { border: 1px solid var(--border); background: #fff; border-radius: 8px; padding: 5px 10px; cursor: pointer; font-size: 14px; }
+.top-btn:hover { background: #f1f3f4; }
 
 main { max-width: 760px; margin: 0 auto; padding: 16px 14px 60px; }
 .card { background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px; margin-bottom: 14px; }
@@ -40,13 +41,27 @@ h3 { font-size: 16px; margin: 16px 0 8px; }
 
 /* Thẻ chào trên bản đồ */
 .chao { display: flex; gap: 14px; align-items: center; }
-.chao .avatar { font-size: 42px; }
+.huy-hieu { flex: none; width: 56px; height: 56px; border-radius: 50%; background: var(--blue); color: #fff; font-weight: bold; font-size: 13px; display: flex; align-items: center; justify-content: center; }
 .chao .ten { font-weight: bold; font-size: 17px; }
+.chao .khoa { font-size: 12px; font-weight: normal; background: #eceff3; color: var(--gray); padding: 1px 8px; border-radius: 10px; margin-left: 4px; }
+.dong-dh { font-size: 15px; }
 .thanh-xp { height: 8px; border-radius: 4px; background: #eceff3; margin: 8px 0 4px; overflow: hidden; }
 .thanh-xp > div { height: 8px; background: var(--amber); border-radius: 4px; }
 .so-lieu { display: flex; gap: 14px; flex-wrap: wrap; font-size: 13px; color: var(--gray); }
 
-/* Bản đồ */
+/* Lộ trình theo cấp độ */
+.cap-do { margin-bottom: 18px; }
+.cap-do-dau { display: flex; justify-content: space-between; align-items: flex-end; padding: 0 4px 8px; margin-bottom: 10px; border-bottom: 2px solid var(--blue); }
+.cap-do-ten { font-size: 17px; font-weight: bold; }
+.cap-do-ten span { font-weight: normal; color: var(--gray); font-size: 14px; }
+.cap-do-so { font-size: 13px; color: var(--gray); }
+.khoa-cd .cap-do-dau { border-bottom-color: var(--border); opacity: .65; margin-bottom: 0; }
+.dong-tt { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+.pill { font-size: 12px; padding: 2px 9px; border-radius: 10px; background: #eceff3; color: var(--gray); }
+.pill-xong { background: var(--green-light); color: var(--green); }
+.pill-dang-hoc { background: var(--blue-light); color: var(--blue); }
+.pill-mo { background: #fff; border: 1px solid var(--border); }
+
 .duong { position: relative; padding-left: 4px; }
 .chang { position: relative; display: flex; gap: 12px; align-items: flex-start; padding: 10px 12px; border: 1px solid var(--border); border-radius: 12px; background: #fff; margin-bottom: 14px; }
 .chang:not(:last-child)::after { content: ""; position: absolute; left: 31px; bottom: -15px; width: 2px; height: 14px; background: #c9ced6; }
@@ -61,7 +76,7 @@ h3 { font-size: 16px; margin: 16px 0 8px; }
 .chang.xong { cursor: pointer; }
 .chang.xong .so { background: var(--green); color: #fff; }
 .chang.sap-mo { opacity: .6; }
-.lien-quan-btn { margin-top: 6px; font-size: 13px; padding: 3px 10px; border-radius: 14px; border: 1px solid var(--border); background: #fff; cursor: pointer; }
+.lien-quan-btn { font-size: 12px; padding: 3px 10px; border-radius: 14px; border: 1px solid var(--border); background: #fff; cursor: pointer; }
 .lien-quan { margin-top: 8px; font-size: 14px; background: var(--bg); border-radius: 10px; padding: 8px 12px; }
 .lien-quan p { margin: 3px 0; }
 
@@ -147,7 +162,10 @@ h3 { font-size: 16px; margin: 16px 0 8px; }
 .chon-nhom button { padding: 5px 14px; border-radius: 16px; border: 1px solid var(--border); background: #fff; cursor: pointer; }
 .chon-nhom button.chon { background: var(--blue-light); border-color: var(--blue); color: var(--blue); }
 .hang { display: flex; align-items: center; gap: 10px; padding: 9px 4px; border-bottom: 1px solid #eee; }
-.hang .vt { width: 30px; text-align: center; font-weight: bold; color: var(--gray); }
+.hang .vt { flex: none; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 14px; color: var(--gray); background: #eceff3; }
+.hang .vt.top1 { background: #f5c542; color: #5c4500; }
+.hang .vt.top2 { background: #cfd4da; color: #3c4043; }
+.hang .vt.top3 { background: #e0a878; color: #5a2e0c; }
 .hang .ten { flex: 1; }
 .hang .ten small { color: var(--gray); }
 .hang .xp { font-weight: bold; color: var(--amber); }
@@ -161,6 +179,7 @@ h3 { font-size: 16px; margin: 16px 0 8px; }
 
 @media (max-width: 520px) {
   .the-luoi { grid-template-columns: 1fr; }
+  .chip { display: none; }
   .chip { font-size: 12px; padding: 2px 8px; }
   .brand { font-size: 14px; }
 }

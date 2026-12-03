@@ -108,6 +108,6 @@ function tienDoThu(ds) {
     if (/^buoc-/.test(r.phan)) { (buoc[r.bai] = buoc[r.bai] || []); const n = +r.phan.slice(5); if (!buoc[r.bai].includes(n)) buoc[r.bai].push(n); }
     else if (r.tong) { diem[r.bai] = diem[r.bai] || {}; diem[r.bai][r.phan] = Math.max(diem[r.bai][r.phan] || 0, Math.round(100 * r.dung / r.tong)); }
   });
-  const danhHieu = tong >= 1800 ? "Hổ có cánh" : tong >= 800 ? "Hổ lớn" : "Hổ con";
+  const danhHieu = [[8000, "Advanced"], [5000, "Upper-Intermediate"], [3000, "Intermediate"], [1500, "Pre-Intermediate"], [600, "Elementary"], [0, "Starter"]].find(m => tong >= m[0])[1];
   return { tongXP: tong, xpTuan: tong, chuoiNgay: ds.length ? 1 : 0, danhHieu, buoc, diem };
 }

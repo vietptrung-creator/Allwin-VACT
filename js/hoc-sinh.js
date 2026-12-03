@@ -1,9 +1,13 @@
 /* =========================================================
    TRANG HỌC SINH – ALLWIN_V-ACT
-   Bản đồ 12 chặng · bài học 7 bước · luyện tập có truy gốc lỗi · XP · xếp hạng
+   Lộ trình theo cấp độ · bài học 7 bước · luyện tập có truy gốc lỗi · XP · xếp hạng
    ========================================================= */
 const app = document.getElementById("app");
-const MOC_DANH_HIEU = [[0, "Hổ con", "🐯"], [800, "Hổ lớn", "🐅"], [1800, "Hổ có cánh", "🦅"]];
+/* Danh hiệu theo trình độ: [XP tối thiểu, tên, mã trình độ] */
+const MOC_DANH_HIEU = [
+  [0, "Starter", "Pre-A1"], [600, "Elementary", "A1"], [1500, "Pre-Intermediate", "A2"],
+  [3000, "Intermediate", "B1"], [5000, "Upper-Intermediate", "B2"], [8000, "Advanced", "C1"]
+];
 
 let phienHS = null;     // { token, nguoiDung }
 let tienDo = null;      // { tongXP, xpTuan, chuoiNgay, danhHieu, buoc, diem }
@@ -28,7 +32,7 @@ function toast(chu, xp) {
 function danhHieu(xp) {
   let cur = MOC_DANH_HIEU[0], ke = null;
   MOC_DANH_HIEU.forEach((m, i) => { if (xp >= m[0]) { cur = m; ke = MOC_DANH_HIEU[i + 1] || null; } });
-  return { ten: cur[1], icon: cur[2], tu: cur[0], den: ke ? ke[0] : null, keTiep: ke ? ke[1] : null };
+  return { ten: cur[1], ma: cur[2], tu: cur[0], den: ke ? ke[0] : null, keTiep: ke ? ke[1] : null };
 }
 
 /* Đọc câu tiếng Anh bằng giọng máy */
@@ -59,7 +63,7 @@ function capNhatTienDo(td) {
     tongXP: td.tongXP, xpTuan: td.xpTuan, chuoiNgay: td.chuoiNgay, danhHieu: td.danhHieu, buoc: td.buoc || {}, diem: td.diem || {}
   });
   const dh = danhHieu(tienDo.tongXP || 0);
-  document.getElementById("chipXP").textContent = `${dh.icon} ${tienDo.tongXP || 0} XP`;
+  document.getElementById("chipXP").textContent = `${dh.ten} · ${tienDo.tongXP || 0} XP`;
 }
 
 /* Ghi kết quả (không chặn giao diện) */
@@ -74,7 +78,7 @@ async function ghi(loai, duLieu) {
     capNhatTienDo(kq);
     if (kq.xpThem > 0) toast(`+${kq.xpThem} XP`, true);
     const sau = danhHieu(kq.tongXP || 0).ten;
-    if (sau !== truoc) setTimeout(() => toast(`Em đã lên danh hiệu ${sau}!`, true), 2300);
+    if (sau !== truoc) setTimeout(() => toast(`Em đã lên trình độ ${sau}!`, true), 2300);
     return kq;
   } catch (e) { toast("Chưa lưu được kết quả: " + e.message); return null; }
 }
@@ -88,7 +92,7 @@ function manDangNhap(thongBao) {
     <div class="card login">
       <div class="logo">AW</div>
       <h1>ALLWIN_V-ACT</h1>
-      <p class="hint">12 chặng ngữ pháp từ Ba Chúc lên đỉnh Vồ Bò Hong</p>
+      <p class="hint">Ngữ pháp tiếng Anh liên thông · từ cơ bản đến nâng cao</p>
       <input id="tenDN" placeholder="Tên đăng nhập (vd 2k9_annv)" autocomplete="username" autocapitalize="none">
       <input id="matKhau" type="password" placeholder="Mật khẩu" autocomplete="current-password">
       <p class="err" id="loiDN">${thongBao ? esc(thongBao) : ""}</p>
@@ -122,7 +126,7 @@ async function batDau() {
 }
 
 /* =========================================================
-   BẢN ĐỒ 12 CHẶNG
+   LỘ TRÌNH THEO CẤP ĐỘ
    ========================================================= */
 function trangThaiBai(so) {
   if (!noiDung(so)) return "sap-mo";
@@ -143,59 +147,74 @@ function manBanDo() {
   window.scrollTo(0, 0);
   const u = phienHS.nguoiDung, xp = tienDo.tongXP || 0, dh = danhHieu(xp);
   const pt = dh.den ? Math.round(100 * (xp - dh.tu) / (dh.den - dh.tu)) : 100;
-  const daXong = DANH_SACH_BAI.filter(b => trangThaiBai(b.so) === "xong").length;
 
   app.innerHTML = `
     <section class="card">
       <div class="chao">
-        <div class="avatar">${dh.icon}</div>
+        <div class="huy-hieu">${dh.ma}</div>
         <div style="flex:1">
-          <div class="ten">Chào ${esc(u.tenHienThi)}${u.khoa ? " – " + esc(u.khoa) : ""}</div>
-          <div><b>${dh.ten}</b> · ${xp} XP</div>
+          <div class="ten">${esc(u.tenHienThi)}${u.khoa ? ` <span class="khoa">${esc(u.khoa)}</span>` : ""}</div>
+          <div class="dong-dh"><b>${dh.ten}</b> · ${xp} XP</div>
           <div class="thanh-xp"><div style="width:${pt}%"></div></div>
           <div class="so-lieu">
-            <span>${dh.den ? `Còn ${dh.den - xp} XP nữa lên ${dh.keTiep}` : "Danh hiệu cao nhất!"}</span>
-            <span>🔥 ${tienDo.chuoiNgay || 0} ngày liền</span>
-            <span>📅 Tuần này: ${tienDo.xpTuan || 0} XP</span>
-            <span>⛰ ${daXong}/12 chặng</span>
+            <span>${dh.den ? `Còn ${dh.den - xp} XP lên ${dh.keTiep}` : "Trình độ cao nhất"}</span>
+            <span>Chuỗi: ${tienDo.chuoiNgay || 0} ngày</span>
+            <span>Tuần này: ${tienDo.xpTuan || 0} XP</span>
           </div>
         </div>
       </div>
     </section>
-    <section class="duong" id="duong"></section>`;
+    <div id="lotrinh"></div>`;
 
-  const duong = document.getElementById("duong");
-  DANH_SACH_BAI.forEach(b => {
-    const tt = trangThaiBai(b.so);
-    const nd = noiDung(b.so);
-    const soBuoc = ((tienDo.buoc || {})[b.so] || []).length;
-    const phu = tt === "sap-mo" ? "🔒 Sắp mở"
-      : tt === "xong" ? "✅ Đã hoàn thành"
-      : tt === "dang-hoc" ? `Đang học · ${soBuoc}/7 bước`
-      : "Sẵn sàng";
-    const el = document.createElement("div");
-    el.className = "chang " + tt;
-    el.innerHTML = `
-      <div class="so">${tt === "xong" ? "✓" : b.so}</div>
-      <div class="noi-dung-chang">
-        <div class="ten-bai">${esc(b.ten)}</div>
-        <div class="phu">Chặng ${esc(b.chang)} · ${phu}</div>
-        ${nd ? `<button class="lien-quan-btn">🔗 Liên quan</button>` : ""}
-        ${nd && moLienQuan === b.so ? `<div class="lien-quan">
-          <p><b>Học trước:</b> ${nd.lienQuan.hocTruoc}</p>
-          <p><b>Dễ nhầm:</b> ${nd.lienQuan.deNham}</p>
-          <p><b>Gặp lại ở:</b> ${nd.lienQuan.gapLai}</p></div>` : ""}
+  const lt = document.getElementById("lotrinh");
+  CAP_DO.forEach(cd => {
+    const ds = DANH_SACH_BAI.filter(b => b.so >= cd.tu && b.so <= cd.den);
+    const daXong = ds.filter(b => trangThaiBai(b.so) === "xong").length;
+    const moCapDo = ds.some(b => noiDung(b.so));
+    const khoi = document.createElement("section");
+    khoi.className = "cap-do" + (moCapDo ? "" : " khoa-cd");
+    khoi.innerHTML = `<div class="cap-do-dau">
+        <div><div class="nhan">Cấp độ ${cd.so}</div><div class="cap-do-ten">${cd.ten} <span>(${cd.trinhDo})</span></div></div>
+        <div class="cap-do-so">${moCapDo ? `${daXong}/${ds.length || cd.den - cd.tu + 1} bài` : "Sắp mở"}</div>
       </div>`;
-    if (nd) {
-      el.onclick = e => {
-        if (e.target.closest(".lien-quan-btn")) { moLienQuan = moLienQuan === b.so ? null : b.so; manBanDo(); return; }
-        if (e.target.closest(".lien-quan")) return;
-        manBaiHoc(b.so, buocTiepTheo(b.so));
-      };
+    if (moCapDo) {
+      const duong = document.createElement("div");
+      duong.className = "duong";
+      ds.forEach(b => duong.appendChild(theBai(b)));
+      khoi.appendChild(duong);
     }
-    duong.appendChild(el);
+    lt.appendChild(khoi);
   });
 }
+
+function theBai(b) {
+  const tt = trangThaiBai(b.so), nd = noiDung(b.so);
+  const soBuoc = ((tienDo.buoc || {})[b.so] || []).length;
+  const nhan = { "sap-mo": "Sắp mở", "xong": "Hoàn thành", "dang-hoc": `Đang học · ${soBuoc}/7`, "mo": "Chưa học" }[tt];
+  const el = document.createElement("div");
+  el.className = "chang " + tt;
+  el.innerHTML = `
+    <div class="so">${tt === "xong" ? "✓" : b.so}</div>
+    <div class="noi-dung-chang">
+      <div class="ten-bai">Bài ${b.so}. ${esc(b.ten)}</div>
+      <div class="dong-tt"><span class="pill pill-${tt}">${nhan}</span>
+        ${nd ? `<button class="lien-quan-btn">Liên quan</button>` : ""}</div>
+      ${nd && moLienQuan === b.so ? `<div class="lien-quan">
+        <p><b>Học trước:</b> ${nd.lienQuan.hocTruoc}</p>
+        <p><b>Dễ nhầm:</b> ${nd.lienQuan.deNham}</p>
+        <p><b>Gặp lại ở:</b> ${nd.lienQuan.gapLai}</p></div>` : ""}
+    </div>`;
+  if (nd) {
+    el.onclick = e => {
+      if (e.target.closest(".lien-quan-btn")) { moLienQuan = moLienQuan === b.so ? null : b.so; manBanDo(); return; }
+      if (e.target.closest(".lien-quan")) return;
+      manBaiHoc(b.so, buocTiepTheo(b.so));
+    };
+  }
+  return el;
+}
+
+function capDoCua(so) { return CAP_DO.find(c => so >= c.tu && so <= c.den) || CAP_DO[0]; }
 
 /* =========================================================
    BÀI HỌC 7 BƯỚC
@@ -216,8 +235,8 @@ async function manBaiHoc(so, buoc) {
 
   app.innerHTML = `
     <div class="bai-dau">
-      <button class="quay" title="Về bản đồ">←</button>
-      <div><div class="ten-bai">Bài ${so} · ${esc(b.ten)}</div><div class="phu">Chặng ${esc(b.chang)}</div></div>
+      <button class="quay" title="Về lộ trình">←</button>
+      <div><div class="ten-bai">Bài ${so}. ${esc(b.ten)}</div><div class="phu">Cấp độ ${capDoCua(so).so} · ${capDoCua(so).ten}</div></div>
     </div>
     <div class="thanh-buoc">${nd.buoc.map((x, i) => `<button title="Bước ${i + 1}: ${esc(x.ten)}" class="${i + 1 === buoc ? "dang" : xong.includes(i + 1) ? "xong" : ""}" data-b="${i + 1}"></button>`).join("")}</div>
     <div class="ten-buoc">Bước ${buoc}/7 · ${esc(bc.ten)}</div>
@@ -232,7 +251,7 @@ async function manBaiHoc(so, buoc) {
     khung.innerHTML = bc.html + `
       <div class="nut-duoi">
         <button class="btn" id="lui" ${buoc === 1 ? "disabled" : ""}>Quay lại</button>
-        <button class="btn btn-primary" id="toi">${buoc === 7 ? "Hoàn thành chặng 🎉" : "Tiếp"}</button>
+        <button class="btn btn-primary" id="toi">${buoc === 7 ? "Hoàn thành bài" : "Tiếp"}</button>
       </div>`;
     document.getElementById("lui").onclick = () => manBaiHoc(so, buoc - 1);
     document.getElementById("toi").onclick = async () => {
@@ -241,7 +260,7 @@ async function manBaiHoc(so, buoc) {
         document.getElementById("toi").disabled = true;
         await luu;
         const diemLT = ((tienDo.diem || {})[so] || {})["luyen-tap"] || 0;
-        if (diemLT < 70) toast("Em cần đạt từ 70% ở bước Luyện tập để hoàn thành chặng.");
+        if (diemLT < 70) toast("Em cần đạt từ 70% ở bước Luyện tập để hoàn thành bài.");
       }
       sang();
     };
@@ -291,14 +310,14 @@ function chayBaiTap(khung, so, buoc, bc, ds, nhom, sang) {
       else if (k === j) nut.classList.add("sai");
     });
     let html = `<div class="phan-hoi ${dungKhong ? "dung" : "sai"}">
-      <b>${dungKhong ? "Chính xác! 🎉" : `Chưa đúng. Đáp án: ${"ABCD"[c.da]}.`}</b> ${c.gt || ""}</div>`;
+      <b>${dungKhong ? "Chính xác." : `Chưa đúng. Đáp án: ${"ABCD"[c.da]}.`}</b> ${c.gt || ""}</div>`;
     if (!dungKhong && c.onLai) {
       const goc = thongTinBai(Number(c.onLai));
       if (goc) {
         html += noiDung(goc.so)
-          ? `<div class="truy-goc">🔎 <b>Truy gốc lỗi:</b> câu này dựa trên <b>Bài ${goc.so} – ${esc(goc.ten)}</b>.<br>
+          ? `<div class="truy-goc"><b>Truy gốc lỗi:</b> câu này dựa trên <b>Bài ${goc.so}. ${esc(goc.ten)}</b>.<br>
                <button class="btn" id="onGoc">Ôn nhanh bài ${goc.so}</button></div>`
-          : `<div class="truy-goc">🔎 <b>Truy gốc lỗi:</b> câu này liên quan đến <b>Bài ${goc.so} – ${esc(goc.ten)}</b> (chặng ${esc(goc.chang)}). Bài này sắp mở, em ghi nhớ để học kỹ nhé.</div>`;
+          : `<div class="truy-goc"><b>Truy gốc lỗi:</b> câu này liên quan đến <b>Bài ${goc.so}. ${esc(goc.ten)}</b>. Bài này sắp mở, em ghi nhớ để học kỹ nhé.</div>`;
       }
     }
     html += `<div class="nut-duoi"><span></span><button class="btn btn-primary" id="tiepCau">${i + 1 < ds.length ? "Câu tiếp" : "Xem kết quả"}</button></div>`;
@@ -316,11 +335,11 @@ function chayBaiTap(khung, so, buoc, bc, ds, nhom, sang) {
       <div class="ket-qua">
         <div>${esc(bc.ten)}</div>
         <div class="diem">${dung}/${ds.length}</div>
-        <p>${laLuyenTap ? (pt >= 70 ? "🎉 Em đã qua bài (từ 70% trở lên)!" : "Cần đạt 70% để qua bài. Em làm lại nhé!") : (pt >= 70 ? "Làm tốt lắm!" : "Ôn lại phần Quy tắc rồi thử lần nữa nhé.")}</p>
+        <p>${laLuyenTap ? (pt >= 70 ? "Đạt yêu cầu (từ 70% trở lên)." : "Chưa đạt. Cần từ 70% để qua bài, em làm lại nhé.") : (pt >= 70 ? "Làm tốt lắm!" : "Ôn lại phần Quy tắc rồi thử lần nữa nhé.")}</p>
         <p class="hint" id="xpNhan">Đang lưu kết quả…</p>
         <div class="nut-duoi">
           <button class="btn" id="lamLai">Làm lại</button>
-          <button class="btn btn-primary" id="tiepTuc">${buoc < 7 ? "Tiếp tục" : "Về bản đồ"}</button>
+          <button class="btn btn-primary" id="tiepTuc">${buoc < 7 ? "Tiếp tục" : "Về lộ trình"}</button>
         </div>
       </div>`;
     document.getElementById("lamLai").onclick = () => { i = 0; dung = 0; veCau(); };
@@ -354,7 +373,7 @@ async function manXepHang() {
   window.scrollTo(0, 0);
   const khoa = phienHS.nguoiDung.khoa;
   app.innerHTML = `
-    <div class="bai-dau"><button class="quay">←</button><div class="ten-bai">🏆 Bảng xếp hạng</div></div>
+    <div class="bai-dau"><button class="quay">←</button><div class="ten-bai">Bảng xếp hạng</div></div>
     <section class="card">
       <div class="chon-nhom">
         ${khoa ? `<button data-p="khoa" class="${xhPham === "khoa" ? "chon" : ""}">Khóa ${esc(khoa)}</button>` : ""}
@@ -372,8 +391,7 @@ async function manXepHang() {
   app.querySelectorAll("[data-k]").forEach(b => b.onclick = () => { xhKieu = b.dataset.k; manXepHang(); });
   try {
     const kq = await api("bangXepHang", { pham: khoa ? xhPham : "tat-ca", kieu: xhKieu });
-    const huy = ["🥇", "🥈", "🥉"];
-    const dong = x => `<div class="hang ${x.laToi ? "toi" : ""}"><span class="vt">${huy[x.hang - 1] || x.hang}</span>
+    const dong = x => `<div class="hang ${x.laToi ? "toi" : ""}"><span class="vt ${x.hang <= 3 ? "top top" + x.hang : ""}">${x.hang}</span>
       <span class="ten">${esc(x.ten)} <small>${esc(x.khoa)} · ${esc(x.danhHieu)}</small></span><span class="xp">${x.xp} XP</span></div>`;
     let html = kq.ds.map(dong).join("") || '<p class="hint">Chưa có ai.</p>';
     if (kq.toi && kq.toi.hang > kq.ds.length) html += `<p class="hint" style="text-align:center">…</p>` + dong(kq.toi);

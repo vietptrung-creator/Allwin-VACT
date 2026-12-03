@@ -1,5 +1,5 @@
 /* =========================================================
-   MÁY CHỦ DỮ LIỆU – WEB NGỮ PHÁP THẤT SƠN (Google Apps Script)
+   MÁY CHỦ DỮ LIỆU – ALLWIN_V-ACT (Google Apps Script)
    Bản này nằm trong Google Sheet "Web ngu phap – Du lieu".
    Sửa xong: Triển khai → Quản lý các tùy chọn triển khai → ✏ → Phiên bản mới.
    ========================================================= */
@@ -11,7 +11,7 @@ const COT = {
   KetQua:   ['ThoiGian', 'TenDangNhap', 'Bai', 'Phan', 'SoDung', 'TongCau', 'XP']
 };
 
-const DANH_HIEU = [[1800, 'Hổ có cánh'], [800, 'Hổ lớn'], [0, 'Hổ con']];
+const DANH_HIEU = [[8000, 'Advanced'], [5000, 'Upper-Intermediate'], [3000, 'Intermediate'], [1500, 'Pre-Intermediate'], [600, 'Elementary'], [0, 'Starter']];
 const MUI_GIO = 7 * 3600 * 1000;          // giờ Việt Nam (UTC+7)
 const NGAY = 24 * 3600 * 1000;
 const HAN_DANG_NHAP = 30 * NGAY;          // đăng nhập một lần dùng được 30 ngày
