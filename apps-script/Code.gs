@@ -1,7 +1,7 @@
 /* =========================================================
-   MÁY CHỦ DỮ LIỆU – WEB NGỮ PHÁP (Google Apps Script)
-   Dán toàn bộ file này vào Apps Script của Google Sheet,
-   chạy hàm caiDat() một lần, rồi Triển khai thành Ứng dụng web.
+   MÁY CHỦ DỮ LIỆU – WEB NGỮ PHÁP THẤT SƠN (Google Apps Script)
+   Bản này nằm trong Google Sheet "Web ngu phap – Du lieu".
+   Sửa xong: Triển khai → Quản lý các tùy chọn triển khai → ✏ → Phiên bản mới.
    ========================================================= */
 
 const COT = {
@@ -11,7 +11,12 @@ const COT = {
   KetQua:   ['ThoiGian', 'TenDangNhap', 'Bai', 'Phan', 'SoDung', 'TongCau', 'XP']
 };
 
-/* Chạy 1 lần: tạo các trang tính và tài khoản giáo viên đầu tiên */
+const DANH_HIEU = [[1800, 'Hổ có cánh'], [800, 'Hổ lớn'], [0, 'Hổ con']];
+const MUI_GIO = 7 * 3600 * 1000;          // giờ Việt Nam (UTC+7)
+const NGAY = 24 * 3600 * 1000;
+const HAN_DANG_NHAP = 30 * NGAY;          // đăng nhập một lần dùng được 30 ngày
+
+/* Chạy 1 lần nếu Sheet chưa có đủ các trang */
 function caiDat() {
   const ss = SpreadsheetApp.getActive();
   Object.keys(COT).forEach(ten => {
@@ -22,11 +27,8 @@ function caiDat() {
       sh.getRange(1, 1, 1, COT[ten].length).setFontWeight('bold').setBackground('#e8f0fc');
     }
   });
-  const tk = ss.getSheetByName('TaiKhoan');
-  tk.getRange('A:B').setNumberFormat('@');          // giữ nguyên mật khẩu dạng chữ (vd 0123)
+  ss.getSheetByName('TaiKhoan').getRange('A:B').setNumberFormat('@');
   // Tài khoản giáo viên: tự gõ vào trang TaiKhoan (cột VaiTro = gv), mật khẩu do Lu tự đặt.
-  const mac = ss.getSheetByName('Sheet1') || ss.getSheetByName('Trang tính1');
-  if (mac && mac.getLastRow() === 0 && ss.getSheets().length > 1) ss.deleteSheet(mac);
 }
 
 /* ---------- Cổng nhận yêu cầu từ web ---------- */
@@ -49,16 +51,16 @@ function traVe(obj) {
   return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
 }
 
-/* ---------- Tiện ích ---------- */
+/* ---------- Tiện ích bảng tính ---------- */
 function sheet(ten) { return SpreadsheetApp.getActive().getSheetByName(ten); }
 
 function docBang(ten) {
   const v = sheet(ten).getDataRange().getValues();
   const dau = v.shift();
-  return v.map(r => { const o = {}; dau.forEach((c, k) => o[c] = r[k]); return o; });
+  return v.filter(r => r.some(x => x !== '')).map(r => { const o = {}; dau.forEach((c, k) => o[c] = r[k]); return o; });
 }
 
-function ghiBang(ten, ds) {                     // ghi lại toàn bộ dữ liệu (giữ dòng tiêu đề)
+function ghiBang(ten, ds) {
   const sh = sheet(ten), cot = COT[ten];
   if (sh.getLastRow() > 1) sh.getRange(2, 1, sh.getLastRow() - 1, cot.length).clearContent();
   if (ds.length) sh.getRange(2, 1, ds.length, cot.length).setValues(ds.map(o => cot.map(c => an(o[c]))));
@@ -70,37 +72,174 @@ function themDong(ten, ds) {
   sh.getRange(sh.getLastRow() + 1, 1, ds.length, cot.length).setValues(ds.map(o => cot.map(c => an(o[c]))));
 }
 
-function an(v) {                                // chặn Sheet hiểu nhầm chữ thành công thức
+function an(v) {
   if (v === undefined || v === null) return '';
   if (typeof v === 'string' && /^[=+@]/.test(v)) return "'" + v;
   return v;
 }
 
+function cungPhan(r, bai, phan) { return String(r.Bai) === String(bai) && String(r.Phan) === String(phan); }
+
+/* ---------- Đăng nhập bằng mã có chữ ký (không hết hạn khi máy chủ khởi động lại) ---------- */
+function biMat() {
+  const p = PropertiesService.getScriptProperties();
+  let s = p.getProperty('BI_MAT');
+  if (!s) { s = Utilities.getUuid() + Utilities.getUuid(); p.setProperty('BI_MAT', s); }
+  return s;
+}
+function kyTen(s) { return Utilities.base64EncodeWebSafe(Utilities.computeHmacSha256Signature(s, biMat())); }
+
+function taoToken(u) {
+  const than = Utilities.base64EncodeWebSafe(JSON.stringify(Object.assign({}, u, { het: Date.now() + HAN_DANG_NHAP })), Utilities.Charset.UTF_8);
+  return than + '.' + kyTen(than);
+}
+
 function phien(token, canGV) {
-  const s = token && CacheService.getScriptCache().get('tk_' + token);
-  if (!s) throw new Error('Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.');
-  const u = JSON.parse(s);
+  const loi = new Error('Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.');
+  if (!token || String(token).indexOf('.') < 0) throw loi;
+  const [than, ky] = String(token).split('.');
+  if (kyTen(than) !== ky) throw loi;
+  const u = JSON.parse(Utilities.newBlob(Utilities.base64DecodeWebSafe(than)).getDataAsString('UTF-8'));
+  if (!u.het || u.het < Date.now()) throw loi;
   if (canGV && u.vaiTro !== 'gv') throw new Error('Chỉ giáo viên mới dùng được chức năng này.');
   return u;
 }
 
-function cungPhan(r, bai, phan) { return String(r.Bai) === String(bai) && String(r.Phan) === String(phan); }
+/* ---------- XP, chuỗi ngày, danh hiệu ---------- */
+function ngayVN(t) { return new Date(new Date(t).getTime() + MUI_GIO).toISOString().slice(0, 10); }
+
+function dauTuan() {                         // 0 giờ thứ Hai tuần này (giờ VN)
+  const d = new Date(Date.now() + MUI_GIO);
+  const lui = (d.getUTCDay() + 6) % 7;
+  return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() - lui) - MUI_GIO;
+}
+
+function danhHieu(xp) { return DANH_HIEU.find(d => xp >= d[0])[1]; }
+
+function tinhTienDo(dong) {
+  const tong = dong.reduce((s, r) => s + (Number(r.XP) || 0), 0);
+  const ngay = Array.from(new Set(dong.map(r => ngayVN(r.ThoiGian)))).sort();
+  let chuoi = 0, maxChuoi = 0, truoc = null;
+  ngay.forEach(d => {
+    const t = Date.parse(d + 'T00:00:00Z');
+    chuoi = (truoc !== null && t - truoc === NGAY) ? chuoi + 1 : 1;
+    truoc = t; maxChuoi = Math.max(maxChuoi, chuoi);
+  });
+  const cuoi = ngay[ngay.length - 1];
+  const chuoiHienTai = (cuoi === ngayVN(Date.now()) || cuoi === ngayVN(Date.now() - NGAY)) ? chuoi : 0;
+  const thuong = (maxChuoi >= 3 ? 30 : 0) + (maxChuoi >= 7 ? 100 : 0);
+  const moc = dauTuan();
+  const xpTuan = dong.filter(r => new Date(r.ThoiGian).getTime() >= moc).reduce((s, r) => s + (Number(r.XP) || 0), 0);
+
+  const buoc = {}, diem = {};
+  dong.forEach(r => {
+    const b = String(r.Bai), p = String(r.Phan);
+    if (/^buoc-\d+$/.test(p)) {
+      buoc[b] = buoc[b] || [];
+      const n = Number(p.slice(5));
+      if (buoc[b].indexOf(n) < 0) buoc[b].push(n);
+    } else if (Number(r.TongCau) > 0) {
+      diem[b] = diem[b] || {};
+      diem[b][p] = Math.max(diem[b][p] || 0, Math.round(100 * Number(r.SoDung) / Number(r.TongCau)));
+    }
+  });
+  const tongXP = tong + thuong;
+  return { tongXP, xpTuan, chuoiNgay: chuoiHienTai, danhHieu: danhHieu(tongXP), buoc, diem };
+}
 
 /* ---------- Các chức năng ---------- */
 const API = {
 
   dangNhap(req) {
     const ten = String(req.tenDangNhap || '').trim().toLowerCase();
-    const tk = docBang('TaiKhoan').find(r => String(r.TenDangNhap).trim().toLowerCase() === ten);
     const mk = String(req.matKhau || '').trim();
+    const tk = docBang('TaiKhoan').find(r => String(r.TenDangNhap).trim().toLowerCase() === ten);
     if (!tk || !mk || String(tk.MatKhau).trim() !== mk) throw new Error('Sai tên đăng nhập hoặc mật khẩu.');
     if (tk.TamKhoa) throw new Error('Tài khoản đang tạm khóa. Em liên hệ thầy nhé.');
-    const token = Utilities.getUuid();
-    const u = { tenDangNhap: String(tk.TenDangNhap), tenHienThi: String(tk.TenHienThi || tk.HoTen), vaiTro: String(tk.VaiTro || 'hs'), khoa: String(tk.Khoa || '') };
-    CacheService.getScriptCache().put('tk_' + token, JSON.stringify(u), 21600);   // 6 giờ
-    return { token, nguoiDung: u };
+    const u = {
+      tenDangNhap: String(tk.TenDangNhap).trim(), tenHienThi: String(tk.TenHienThi || tk.HoTen || tk.TenDangNhap),
+      vaiTro: String(tk.VaiTro || 'hs'), khoa: String(tk.Khoa || '')
+    };
+    return { token: taoToken(u), nguoiDung: u };
   },
 
+  /* ----- Học sinh ----- */
+  tienDo(req) {
+    const u = phien(req.token);
+    const dong = docBang('KetQua').filter(r => String(r.TenDangNhap) === u.tenDangNhap);
+    return Object.assign({ nguoiDung: u }, tinhTienDo(dong));
+  },
+
+  luuKetQua(req) {
+    const u = phien(req.token);
+    const lock = LockService.getScriptLock();
+    lock.waitLock(20000);
+    try {
+      const cua = docBang('KetQua').filter(r => String(r.TenDangNhap) === u.tenDangNhap);
+      const bai = Number(req.bai);
+      const da = p => cua.some(r => String(r.Bai) === String(bai) && String(r.Phan) === p);
+      let phan, soDung = '', tongCau = '', xp = 0;
+
+      if (req.loai === 'buoc') {
+        phan = 'buoc-' + Number(req.buoc);
+        if (da(phan)) return Object.assign({ xpThem: 0 }, tinhTienDo(cua));
+        xp = 10;
+      } else if (req.loai === 'bai-tap') {
+        phan = String(req.phan);
+        soDung = Number(req.soDung) || 0; tongCau = Number(req.tongCau) || 0;
+        const qua = phan === 'luyen-tap' && tongCau > 0 && soDung / tongCau >= 0.7;
+        const daQua = cua.some(r => String(r.Bai) === String(bai) && String(r.Phan) === 'luyen-tap' && Number(r.TongCau) > 0 && Number(r.SoDung) / Number(r.TongCau) >= 0.7);
+        if (!da(phan)) xp = 5 * soDung + (qua ? 50 : 0);
+        else if (qua && !daQua) xp = 50;
+      } else if (req.loai === 'on-goc') {
+        phan = 'on-goc';
+        xp = da(phan) ? 0 : 20;
+      } else throw new Error('Loại kết quả không hợp lệ.');
+
+      const moi = { ThoiGian: new Date(), TenDangNhap: u.tenDangNhap, Bai: bai, Phan: phan, SoDung: soDung, TongCau: tongCau, XP: xp };
+      themDong('KetQua', [moi]);
+      cua.push(moi);
+      return Object.assign({ xpThem: xp }, tinhTienDo(cua));
+    } finally { lock.releaseLock(); }
+  },
+
+  bangXepHang(req) {
+    const u = phien(req.token);
+    const kq = docBang('KetQua');
+    const theoNguoi = {};
+    kq.forEach(r => { const t = String(r.TenDangNhap); (theoNguoi[t] = theoNguoi[t] || []).push(r); });
+    let ds = docBang('TaiKhoan')
+      .filter(t => String(t.VaiTro || 'hs') !== 'gv' && !t.TamKhoa)
+      .map(t => {
+        const ten = String(t.TenDangNhap).trim();
+        const td = tinhTienDo(theoNguoi[ten] || []);
+        return { tenDangNhap: ten, ten: String(t.TenHienThi || t.HoTen || ten), khoa: String(t.Khoa || ''), tong: td.tongXP, tuan: td.xpTuan, danhHieu: td.danhHieu };
+      });
+    if (req.pham === 'khoa') ds = ds.filter(x => x.khoa === u.khoa);
+    const kieu = req.kieu === 'tuan' ? 'tuan' : 'tong';
+    ds.sort((a, b) => b[kieu] - a[kieu] || a.ten.localeCompare(b.ten));
+    ds.forEach((x, i) => { x.hang = i + 1; x.xp = x[kieu]; x.laToi = x.tenDangNhap === u.tenDangNhap; });
+    const toi = ds.find(x => x.laToi) || null;
+    const gon = x => ({ hang: x.hang, ten: x.ten, khoa: x.khoa, xp: x.xp, danhHieu: x.danhHieu, laToi: x.laToi });
+    return { ds: ds.slice(0, 10).map(gon), toi: toi ? gon(toi) : null, tongNguoi: ds.length };
+  },
+
+  layBaiTap(req) {
+    const bai = Number(req.bai);
+    const cau = docBang('BaiTap')
+      .filter(r => String(r.Bai) === String(bai) && (!req.phan || String(r.Phan) === String(req.phan)))
+      .sort((a, b) => (Number(a.ThuTu) || 0) - (Number(b.ThuTu) || 0))
+      .map(r => ({
+        ma: r.Ma, phan: r.Phan, nhom: r.Nhom, mucDo: r.MucDo, hoi: String(r.CauHoi),
+        lc: [r.A, r.B, r.C, r.D].map(String), da: 'ABCD'.indexOf(String(r.DapAn).trim()), gt: String(r.GiaiThich), onLai: String(r.OnLai)
+      }));
+    const can = new Set(cau.map(c => c.nhom).filter(Boolean));
+    const nhom = docBang('DoanVan').filter(r => can.has(r.MaNhom))
+      .map(r => ({ ma: r.MaNhom, chiDan: String(r.ChiDan), doanVan: String(r.DoanVan).split('\n').filter(Boolean) }));
+    return { nhom, cau };
+  },
+
+  /* ----- Giáo viên ----- */
   luuBaiTap(req) {
     phien(req.token, true);
     const lock = LockService.getScriptLock();
@@ -129,21 +268,6 @@ const API = {
       themDong('BaiTap', cauMoi);
       return { soCau: cauMoi.length };
     } finally { lock.releaseLock(); }
-  },
-
-  layBaiTap(req) {
-    const bai = Number(req.bai);
-    const cau = docBang('BaiTap')
-      .filter(r => String(r.Bai) === String(bai) && (!req.phan || String(r.Phan) === String(req.phan)))
-      .sort((a, b) => (Number(a.ThuTu) || 0) - (Number(b.ThuTu) || 0))
-      .map(r => ({
-        ma: r.Ma, phan: r.Phan, nhom: r.Nhom, mucDo: r.MucDo, hoi: String(r.CauHoi),
-        lc: [r.A, r.B, r.C, r.D].map(String), da: 'ABCD'.indexOf(String(r.DapAn)), gt: String(r.GiaiThich), onLai: String(r.OnLai)
-      }));
-    const can = new Set(cau.map(c => c.nhom).filter(Boolean));
-    const nhom = docBang('DoanVan').filter(r => can.has(r.MaNhom))
-      .map(r => ({ ma: r.MaNhom, chiDan: String(r.ChiDan), doanVan: String(r.DoanVan).split('\n').filter(Boolean) }));
-    return { nhom, cau };
   },
 
   xoaCau(req) {
