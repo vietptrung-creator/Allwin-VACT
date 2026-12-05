@@ -205,3 +205,14 @@ h3 { font-size: 16px; margin: 16px 0 8px; }
 .ss-giai.ok b { color: var(--green); }
 .ss-giai.chua b { color: var(--red); }
 .btn-primary:disabled { opacity: .5; cursor: not-allowed; }
+
+/* Chuyên đề: bảng từ gập/mở theo nhóm */
+.bang-nhom { border: 1px solid #e3e6ea; border-radius: 10px; margin: 0 0 10px; background: #fff; }
+.bang-nhom summary { cursor: pointer; padding: 10px 12px; font-weight: bold; }
+.bang-nhom summary span { font-weight: normal; color: var(--gray); }
+.bang-nhom[open] summary { border-bottom: 1px solid #e3e6ea; }
+.bang-3 { border-collapse: collapse; width: 100%; font-size: 14px; }
+.bang-3 th, .bang-3 td { border-bottom: 1px solid #eceff3; padding: 6px 8px; text-align: left; vertical-align: top; }
+.bang-3 th { background: #f1f3f6; }
+.bang-3 td:first-child, .bang-3 th:first-child { width: 30px; text-align: center; color: var(--gray); }
+.bang-hoi td { width: auto; }

@@ -4,7 +4,9 @@
 const CAP_DO = [
   { so: 1, ten: "Nền tảng",  trinhDo: "A1 – A2",                tu: 1,  den: 12 },
   { so: 2, ten: "Trung cấp", trinhDo: "B1 · thông hiểu đề THPT", tu: 13, den: 26 },
-  { so: 3, ten: "Nâng cao",  trinhDo: "B2 – C1 · 8+ và V-ACT",   tu: 27, den: 42 }
+  { so: 3, ten: "Nâng cao",  trinhDo: "B2 – C1 · 8+ và V-ACT",   tu: 27, den: 42 },
+  /* Chuyên đề bổ trợ: mã bài từ 101 trở đi, nằm ngoài lộ trình 42 bài */
+  { so: 4, ten: "Chuyên đề bổ trợ", trinhDo: "từ vựng · THPT và V-ACT", tu: 101, den: 199, nhanPhan: "Chuyên đề" }
 ];
 
 const DANH_SACH_BAI = [
@@ -54,8 +56,14 @@ const DANH_SACH_BAI = [
   { so: 39, ten: "Câu chẻ",                                     hocTruoc: [20] },
   { so: 40, ten: "Giả định",                                    hocTruoc: [28] },
   { so: 41, ten: "Phân từ hoàn thành, cấu trúc tuyệt đối",      hocTruoc: [15, 31] },
-  { so: 42, ten: "Danh hóa, tỉnh lược và văn phong học thuật",  hocTruoc: [1, 35] }
+  { so: 42, ten: "Danh hóa, tỉnh lược và văn phong học thuật",  hocTruoc: [1, 35] },
+
+  /* ---------- Chuyên đề bổ trợ ---------- */
+  { so: 101, nhan: "Chuyên đề 1", ten: "Từ dễ nhầm lẫn (Technology & Digital Life)", hocTruoc: [] }
 ];
+
+/* Nhãn hiển thị: "Bài 5" hoặc "Chuyên đề 1" */
+function nhanBai(b) { return b.nhan || "Bài " + b.so; }
 
 const CAC_PHAN = [
   { ma: "khoi-dong", ten: "Bước 1 – Khởi động (câu gọi lại bài nền)" },

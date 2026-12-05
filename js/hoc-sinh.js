@@ -177,8 +177,8 @@ function manBanDo() {
     const khoi = document.createElement("section");
     khoi.className = "cap-do" + (moCapDo ? "" : " khoa-cd") + (moPhan[cd.so] ? " dang-mo" : "");
     khoi.innerHTML = `<button class="cap-do-dau" aria-expanded="${moPhan[cd.so]}">
-        <div><div class="nhan">Phần ${cd.so} · Bài ${cd.tu}–${cd.den}</div><div class="cap-do-ten">${cd.ten} <span>(${cd.trinhDo})</span></div></div>
-        <div class="cap-do-so">${moCapDo ? `${daXong}/${ds.length} bài` : "Sắp mở"}<span class="mui">${moPhan[cd.so] ? "▲" : "▼"}</span></div>
+        <div><div class="nhan">${cd.nhanPhan || `Phần ${cd.so} · Bài ${cd.tu}–${cd.den}`}</div><div class="cap-do-ten">${cd.ten} <span>(${cd.trinhDo})</span></div></div>
+        <div class="cap-do-so">${moCapDo ? `${daXong}/${ds.length} ${cd.nhanPhan ? "chuyên đề" : "bài"}` : "Sắp mở"}<span class="mui">${moPhan[cd.so] ? "▲" : "▼"}</span></div>
       </button>`;
     khoi.querySelector(".cap-do-dau").onclick = () => { moPhan[cd.so] = !moPhan[cd.so]; manBanDo(); };
     if (moPhan[cd.so]) {
@@ -201,7 +201,7 @@ function theBai(b) {
   el.innerHTML = `
     <div class="so">${tt === "xong" ? "✓" : b.so}</div>
     <div class="noi-dung-chang">
-      <div class="ten-bai">Bài ${b.so}. ${esc(b.ten)}</div>
+      <div class="ten-bai">${nhanBai(b)}. ${esc(b.ten)}</div>
       <div class="dong-tt"><span class="pill pill-${tt}">${nhan}</span>
         ${nd ? `<button class="lien-quan-btn">Liên quan</button>` : ""}</div>
       ${!nd && b.hocTruoc && b.hocTruoc.length ? `<div class="phu">Học trước: Bài ${b.hocTruoc.join(", ")}</div>` : ""}
@@ -243,7 +243,7 @@ async function manBaiHoc(so, buoc) {
   app.innerHTML = `
     <div class="bai-dau">
       <button class="quay" title="Về lộ trình">←</button>
-      <div><div class="ten-bai">Bài ${so}. ${esc(b.ten)}</div><div class="phu">Phần ${capDoCua(so).so} · ${capDoCua(so).ten}</div></div>
+      <div><div class="ten-bai">${nhanBai(b)}. ${esc(b.ten)}</div><div class="phu">${capDoCua(so).nhanPhan ? capDoCua(so).ten : `Phần ${capDoCua(so).so} · ${capDoCua(so).ten}`}</div></div>
     </div>
     <div class="thanh-buoc">${nd.buoc.map((x, i) => `<button title="Bước ${i + 1}: ${esc(x.ten)}" class="${i + 1 === buoc ? "dang" : xong.includes(i + 1) ? "xong" : ""}" data-b="${i + 1}"></button>`).join("")}</div>
     <div class="ten-buoc">Bước ${buoc}/${tong} · ${esc(bc.ten)}</div>
@@ -416,7 +416,7 @@ function chayBaiTap(khung, so, buoc, bc, ds, nhom, sang) {
 function moOnNhanh(so) {
   const b = thongTinBai(so), nd = noiDung(so);
   const box = document.getElementById("overlayBox");
-  box.innerHTML = `<h2>Ôn nhanh · Bài ${so} – ${esc(b.ten)}</h2>${nd.onNhanh}
+  box.innerHTML = `<h2>Ôn nhanh · ${nhanBai(b)} – ${esc(b.ten)}</h2>${nd.onNhanh}
     <div class="nut-duoi"><button class="btn" id="hocLai">Học lại cả bài</button><button class="btn btn-primary" id="dong">Đã hiểu, làm tiếp</button></div>`;
   document.getElementById("overlay").classList.remove("hidden");
   ghi("on-goc", { bai: so });
