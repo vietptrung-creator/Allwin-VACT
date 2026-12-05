@@ -50,47 +50,75 @@ window.NOI_DUNG[1] = {
         </div>`
     },
 
-    /* ---------- Bước 3 ---------- */
+    /* ---------- Bước 3: Lý thuyết – mỗi mục: Quy tắc → Ví dụ mẫu → Ví dụ song sinh ----------
+       songSinh.da: đáp án đúng, đếm từ 0 (0 = A, 1 = B, 2 = C, 3 = D). */
     {
-      ten: "Quy tắc",
-      loai: "noi-dung",
-      html: `
-        <div class="the-luoi">
-          <div class="the-tl the-n">
-            <div class="the-dau"><span class="tl tl-n">Danh từ (N)</span><span class="the-hoi">Ai? Cái gì?</span></div>
-            <p><b>Đuôi:</b> -tion, -ment, -ness, -er/-or, -ity</p>
-            <p><b>Vị trí:</b> sau <i>a/an/the</i>, sau <i>my/his/her</i>, sau tính từ; làm chủ ngữ đầu câu</p>
-          </div>
-          <div class="the-tl the-v">
-            <div class="the-dau"><span class="tl tl-v">Động từ (V)</span><span class="the-hoi">Làm gì?</span></div>
-            <p><b>Đuôi:</b> -ize, -ify, -en</p>
-            <p><b>Vị trí:</b> sau chủ ngữ; sau <i>can/will/should</i>; sau <i>to</i></p>
-          </div>
-          <div class="the-tl the-adj">
-            <div class="the-dau"><span class="tl tl-adj">Tính từ (Adj)</span><span class="the-hoi">Người/vật thế nào?</span></div>
-            <p><b>Đuôi:</b> -ful, -less, -ous, -able, -al, -ive, -ing/-ed</p>
-            <p><b>Vị trí:</b> <b>trước danh từ</b>; <b>sau be/look/feel/become</b></p>
-          </div>
-          <div class="the-tl the-adv">
-            <div class="the-dau"><span class="tl tl-adv">Trạng từ (Adv)</span><span class="the-hoi">Làm việc đó thế nào?</span></div>
-            <p><b>Đuôi:</b> tính từ + <b>-ly</b></p>
-            <p><b>Vị trí:</b> <b>sau động từ</b>; trước tính từ (<i>very happy</i>); đầu câu</p>
-          </div>
-        </div>
-
-        <h3>Ba công thức cần nhớ</h3>
-        <div class="cong-thuc">
-          <div class="ct">(a/the/my) + <span class="tl tl-adj">Adj</span> + <span class="tl tl-n">N</span></div>
-          <div class="vd"><button class="noi" data-noi="a careful driver">🔊</button> a careful driver</div>
-        </div>
-        <div class="cong-thuc">
-          <div class="ct">S + <span class="tl tl-v">V</span> + <span class="tl tl-adv">Adv</span></div>
-          <div class="vd"><button class="noi" data-noi="He drives carefully.">🔊</button> He drives carefully.</div>
-        </div>
-        <div class="cong-thuc">
-          <div class="ct"><b>be</b> + <span class="tl tl-adj">Adj</span></div>
-          <div class="vd"><button class="noi" data-noi="She is happy.">🔊</button> She is happy.</div>
-        </div>`
+      ten: "Lý thuyết",
+      loai: "ly-thuyet",
+      moDau: `<p class="dan">Bài có 4 mục. Mỗi mục: đọc quy tắc, xem ví dụ mẫu, rồi tự làm <b>ví dụ song sinh</b>. Làm xong mục này, mục sau mới hiện ra.</p>`,
+      muc: [
+        {
+          ten: `<span class="tl tl-n">Danh từ (N)</span> – Ai? Cái gì?`,
+          quyTac: `
+            <p><b>Đuôi thường gặp:</b> -tion, -ment, -ness, -er/-or, -ity</p>
+            <p><b>Vị trí:</b> sau <i>a/an/the</i>; sau <i>my/his/her</i>; sau tính từ; làm chủ ngữ đầu câu.</p>
+            <div class="cong-thuc"><div class="ct">(a/the/my) + <span class="tl tl-adj">Adj</span> + <span class="tl tl-n">N</span></div></div>`,
+          vdMau: `
+            <p><button class="noi" data-noi="She gave me some useful advice.">🔊</button> She gave me some useful <b>advice</b>.</p>
+            <p>Sau tính từ <i>useful</i> cần danh từ → <b>advice</b> (không dùng động từ <i>advise</i>).</p>`,
+          songSinh: {
+            cau: "He made a quick ____.",
+            lc: ["decide", "decision"], da: 1,
+            giai: "Sau <i>a quick</i> (mạo từ + tính từ) cần danh từ. <i>decision</i> có đuôi <b>-tion</b>."
+          }
+        },
+        {
+          ten: `<span class="tl tl-v">Động từ (V)</span> – Làm gì?`,
+          quyTac: `
+            <p><b>Đuôi thường gặp:</b> -ize, -ify, -en</p>
+            <p><b>Vị trí:</b> sau chủ ngữ; sau <i>can/will/should</i>; sau <i>to</i>.</p>
+            <div class="cong-thuc"><div class="ct">S + <span class="tl tl-v">V</span></div></div>`,
+          vdMau: `
+            <p><button class="noi" data-noi="They discuss the problem every day.">🔊</button> They <b>discuss</b> the problem every day.</p>
+            <p>Sau chủ ngữ <i>They</i> cần động từ → <b>discuss</b> (không dùng danh từ <i>discussion</i>).</p>`,
+          songSinh: {
+            cau: "We ____ English at school.",
+            lc: ["study", "student"], da: 0,
+            giai: "Sau chủ ngữ <i>We</i> cần động từ → <b>study</b>. <i>student</i> là danh từ (học sinh)."
+          }
+        },
+        {
+          ten: `<span class="tl tl-adj">Tính từ (Adj)</span> – Người/vật thế nào?`,
+          quyTac: `
+            <p><b>Đuôi thường gặp:</b> -ful, -less, -ous, -able, -al, -ive, -ing/-ed</p>
+            <p><b>Vị trí:</b> <b>trước danh từ</b>; <b>sau be/look/feel/become</b>.</p>
+            <div class="cong-thuc"><div class="ct">a/the + <span class="tl tl-adj">Adj</span> + <span class="tl tl-n">N</span></div></div>
+            <div class="cong-thuc"><div class="ct"><b>be</b> + <span class="tl tl-adj">Adj</span></div></div>`,
+          vdMau: `
+            <p><button class="noi" data-noi="It is a beautiful day.">🔊</button> It is a <b>beautiful</b> day.</p>
+            <p>Đứng trước danh từ <i>day</i> cần tính từ → <b>beautiful</b> (không dùng danh từ <i>beauty</i>).</p>`,
+          songSinh: {
+            cau: "It was a ____ trip.",
+            lc: ["wonder", "wonderful"], da: 1,
+            giai: "Đứng trước danh từ <i>trip</i> cần tính từ → <b>wonderful</b> (đuôi <b>-ful</b>)."
+          }
+        },
+        {
+          ten: `<span class="tl tl-adv">Trạng từ (Adv)</span> – Làm việc đó thế nào?`,
+          quyTac: `
+            <p><b>Đuôi thường gặp:</b> tính từ + <b>-ly</b></p>
+            <p><b>Vị trí:</b> <b>sau động từ</b>; trước tính từ (<i>very happy</i>); đầu câu.</p>
+            <div class="cong-thuc"><div class="ct">S + <span class="tl tl-v">V</span> + <span class="tl tl-adv">Adv</span></div></div>`,
+          vdMau: `
+            <p><button class="noi" data-noi="He drives carefully.">🔊</button> He drives <b>carefully</b>.</p>
+            <p>Từ này mô tả cách lái (động từ <i>drives</i>) → trạng từ <b>carefully</b>.</p>`,
+          songSinh: {
+            cau: "She sings ____.",
+            lc: ["beautifully", "beautiful"], da: 0,
+            giai: "Mô tả cách hát (động từ <i>sings</i>) → trạng từ <b>beautifully</b> = beautiful + <b>-ly</b>."
+          }
+        }
+      ]
     },
 
     /* ---------- Bước 4 ---------- */
