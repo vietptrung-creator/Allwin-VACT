@@ -216,3 +216,12 @@ h3 { font-size: 16px; margin: 16px 0 8px; }
 .bang-3 th { background: #f1f3f6; }
 .bang-3 td:first-child, .bang-3 th:first-child { width: 30px; text-align: center; color: var(--gray); }
 .bang-hoi td { width: auto; }
+
+/* Kho ôn thêm ở bước Tổng kết */
+.kho-on { border: 1px dashed var(--blue); border-radius: 12px; padding: 10px 14px; margin-top: 14px; background: var(--blue-light); }
+.kho-on .nhan { font-size: 12px; font-weight: bold; text-transform: uppercase; color: var(--blue); }
+.kho-on p { margin: 4px 0 8px; }
+/* Bảng ba cột trong bài học */
+.bang-lt { border-collapse: collapse; width: 100%; font-size: 14px; margin: 8px 0; }
+.bang-lt th, .bang-lt td { border: 1px solid #e3e6ea; padding: 6px 8px; text-align: left; vertical-align: top; }
+.bang-lt th { background: #f1f3f6; }

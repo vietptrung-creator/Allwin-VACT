@@ -262,6 +262,14 @@ async function manBaiHoc(so, buoc) {
         <button class="btn btn-primary" id="toi">${buoc === tong ? "Hoàn thành bài" : "Tiếp"}</button>
       </div>`;
     if (laLT) veLyThuyet(bc, xong.includes(buoc));
+    if (buoc === tong) {
+      const hop = document.createElement("div");
+      hop.className = "kho-on";
+      hop.innerHTML = `<div class="nhan">Kho ôn thêm</div><p>Làm thêm câu hỏi để nhớ lâu hơn. Phần này không tính vào việc hoàn thành bài.</p>
+        <button class="btn" id="moKho">Làm Kho ôn thêm</button>`;
+      khung.insertBefore(hop, khung.querySelector(".nut-duoi"));
+      document.getElementById("moKho").onclick = () => manKhoOnThem(so);
+    }
     document.getElementById("lui").onclick = () => manBaiHoc(so, buoc - 1);
     document.getElementById("toi").onclick = async () => {
       const luu = ghi("buoc", { bai: so, buoc });
@@ -290,6 +298,32 @@ async function manBaiHoc(so, buoc) {
     return;
   }
   chayBaiTap(khung, so, buoc, bc, ds, bt.nhom, sang);
+}
+
+/* ---------- Kho ôn thêm: câu hỏi phần "on-them", làm sau khi học xong ---------- */
+async function manKhoOnThem(so) {
+  window.scrollTo(0, 0);
+  const b = thongTinBai(so), tong = noiDung(so).buoc.length;
+  app.innerHTML = `
+    <div class="bai-dau">
+      <button class="quay" title="Về bài học">←</button>
+      <div><div class="ten-bai">${nhanBai(b)}. ${esc(b.ten)}</div><div class="phu">Kho ôn thêm</div></div>
+    </div>
+    <section class="card" id="noiDungBuoc"><p class="hint">Đang tải câu hỏi…</p></section>`;
+  const veBai = () => manBaiHoc(so, tong);
+  app.querySelector(".quay").onclick = veBai;
+  const khung = document.getElementById("noiDungBuoc");
+  let bt;
+  try { bt = await layBaiTap(so); }
+  catch (e) { khung.innerHTML = `<p class="err">Không tải được câu hỏi: ${esc(e.message)}</p>`; return; }
+  const ds = bt.cau.filter(c => c.phan === "on-them" && c.lc.length === 4 && c.da >= 0);
+  if (!ds.length) {
+    khung.innerHTML = `<p>Thầy chưa đưa câu hỏi vào Kho ôn thêm của bài này.</p>
+      <div class="nut-duoi"><button class="btn btn-primary" id="toi">Về bài học</button></div>`;
+    document.getElementById("toi").onclick = veBai;
+    return;
+  }
+  chayBaiTap(khung, so, tong, { ten: "Kho ôn thêm", phan: "on-them" }, ds, bt.nhom, veBai);
 }
 
 /* ---------- Bước Lý thuyết: Quy tắc → Ví dụ mẫu → Ví dụ song sinh ----------
@@ -389,22 +423,22 @@ function chayBaiTap(khung, so, buoc, bc, ds, nhom, sang) {
 
   async function ketQua() {
     const pt = Math.round(100 * dung / ds.length);
-    const laLuyenTap = bc.phan === "luyen-tap";
+    const laLuyenTap = bc.phan === "luyen-tap", laKho = bc.phan === "on-them";
     khung.innerHTML = `
       <div class="ket-qua">
         <div>${esc(bc.ten)}</div>
         <div class="diem">${dung}/${ds.length}</div>
-        <p>${laLuyenTap ? (pt >= 70 ? "Đạt yêu cầu (từ 70% trở lên)." : "Chưa đạt. Cần từ 70% để qua bài, em làm lại nhé.") : (pt >= 70 ? "Làm tốt lắm!" : "Ôn lại phần Quy tắc rồi thử lần nữa nhé.")}</p>
+        <p>${laLuyenTap ? (pt >= 70 ? "Đạt yêu cầu (từ 70% trở lên)." : "Chưa đạt. Cần từ 70% để qua bài, em làm lại nhé.") : (pt >= 70 ? "Làm tốt lắm!" : "Ôn lại phần Lý thuyết rồi thử lần nữa nhé.")}</p>
         <p class="hint" id="xpNhan">Đang lưu kết quả…</p>
         <div class="nut-duoi">
           <button class="btn" id="lamLai">Làm lại</button>
-          <button class="btn btn-primary" id="tiepTuc">${buoc < noiDung(so).buoc.length ? "Tiếp tục" : "Về lộ trình"}</button>
+          <button class="btn btn-primary" id="tiepTuc">${laKho ? "Về bài học" : buoc < noiDung(so).buoc.length ? "Tiếp tục" : "Về lộ trình"}</button>
         </div>
       </div>`;
     document.getElementById("lamLai").onclick = () => { i = 0; dung = 0; veCau(); };
     document.getElementById("tiepTuc").onclick = sang;
     const kq = await ghi("bai-tap", { bai: so, phan: bc.phan, soDung: dung, tongCau: ds.length });
-    await ghi("buoc", { bai: so, buoc });
+    if (!laKho) await ghi("buoc", { bai: so, buoc });
     const o = document.getElementById("xpNhan");
     if (o) o.textContent = kq ? (kq.xpThem > 0 ? `Em nhận được ${kq.xpThem} XP.` : "Làm lại không cộng thêm XP, nhưng kết quả vẫn được ghi.") : "";
   }
