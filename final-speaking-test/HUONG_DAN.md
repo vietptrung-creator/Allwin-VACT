@@ -5,7 +5,7 @@ Bộ web gồm 2 file:
 | File | Là gì | Đặt ở đâu |
 |---|---|---|
 | `Code.gs` | Máy chủ: lưu đề, học sinh, điểm; gọi Gemini chấm bài | Apps Script của một Google Sheet |
-| `index.html` | Giao diện cho học sinh và giáo viên | GitHub Pages, repo `vietptrung-creator/Allwin-VACT`, thư mục `speaking-ai/` |
+| `index.html` | Giao diện cho học sinh và giáo viên | GitHub Pages, repo `vietptrung-creator/Allwin-VACT`, thư mục `final-speaking-test/` |
 
 Khi `index.html` chưa có link máy chủ, web chạy **bản xem thử** (dữ liệu mẫu, AI chấm giả lập). Lu mở thử trước để làm quen.
 
@@ -40,8 +40,8 @@ Khi `index.html` chưa có link máy chủ, web chạy **bản xem thử** (dữ
    ```
    const API_URL = 'https://script.google.com/macros/s/AKfy.../exec';
    ```
-2. Tải `index.html` lên thư mục `speaking-ai/` trong repo `vietptrung-creator/Allwin-VACT`.
-3. Link web sẽ là: `https://vietptrung-creator.github.io/Allwin-VACT/speaking-ai/` (GitHub Pages của repo phải đang bật, nhánh `main`).
+2. Tải `index.html` lên thư mục `final-speaking-test/` trong repo `vietptrung-creator/Allwin-VACT`.
+3. Link web sẽ là: `https://vietptrung-creator.github.io/Allwin-VACT/final-speaking-test/` (GitHub Pages của repo phải đang bật, nhánh `main`).
    - Link cho giáo viên: thêm `#admin` ở cuối để mở sẵn tab Giáo viên.
 
 ## Bước 4. Lấy Gemini API key (miễn phí)
