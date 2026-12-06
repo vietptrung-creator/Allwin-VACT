@@ -5,7 +5,7 @@ Bộ web gồm 2 file:
 | File | Là gì | Đặt ở đâu |
 |---|---|---|
 | `Code.gs` | Máy chủ: lưu đề, học sinh, điểm; gọi Gemini chấm bài | Apps Script của một Google Sheet |
-| `index.html` | Giao diện cho học sinh và giáo viên | GitHub Pages (giống web Speaking Cuối kì I) |
+| `index.html` | Giao diện cho học sinh và giáo viên | GitHub Pages, repo `vietptrung-creator/Allwin-VACT`, thư mục `speaking-ai/` |
 
 Khi `index.html` chưa có link máy chủ, web chạy **bản xem thử** (dữ liệu mẫu, AI chấm giả lập). Lu mở thử trước để làm quen.
 
@@ -40,8 +40,8 @@ Khi `index.html` chưa có link máy chủ, web chạy **bản xem thử** (dữ
    ```
    const API_URL = 'https://script.google.com/macros/s/AKfy.../exec';
    ```
-2. Vào repo GitHub của web Speaking Cuối kì I, tạo thư mục mới (ví dụ `speaking-ai`) và tải `index.html` lên.
-3. Link web sẽ là: `https://tienganhthptbc2023-art.github.io/speaking-ai/`
+2. Tải `index.html` lên thư mục `speaking-ai/` trong repo `vietptrung-creator/Allwin-VACT`.
+3. Link web sẽ là: `https://vietptrung-creator.github.io/Allwin-VACT/speaking-ai/` (GitHub Pages của repo phải đang bật, nhánh `main`).
    - Link cho giáo viên: thêm `#admin` ở cuối để mở sẵn tab Giáo viên.
 
 ## Bước 4. Lấy Gemini API key (miễn phí)
@@ -76,7 +76,7 @@ Nếu chỉ dùng tài khoản do Lu cấp thì bỏ qua bước này.
    - Bấm **Publish app** (đưa sang Production). Nếu không bấm, chỉ những tài khoản Lu thêm làm "test user" mới đăng nhập được.
 3. Vào **Credentials → Create credentials → OAuth client ID**:
    - Loại: **Web application**.
-   - Mục **Authorized JavaScript origins** thêm: `https://tienganhthptbc2023-art.github.io`
+   - Mục **Authorized JavaScript origins** thêm: `https://vietptrung-creator.github.io`
    - Bấm **Create** rồi chép **Client ID** (đuôi `.apps.googleusercontent.com`).
 4. Trên web: **Cài đặt**, dán Client ID, tick **Cho học sinh tự tạo tài khoản bằng Google**, nhập danh sách lớp (ví dụ `11A7, 12A4, 12A6, 12A8`), rồi bấm Lưu.
 
